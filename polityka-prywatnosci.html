@@ -4,17 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Polityka prywatności — Poradnik REDUKS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
+/* v6.7.5 (Q2c): Fira Sans (SIL OFL, fonts/OFL.txt) z plików hostowanych obok strony (fonts/), bez zewnętrznych serwerów czcionek. Blok = build_seo.fonty_css('fonts/'). */
+@font-face{font-family:'Fira Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fira-sans-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fira Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fira-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fira Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fira-sans-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fira Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fira-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fira Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fira-sans-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fira Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fira-sans-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fira Sans';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/fira-sans-latin-ext-400-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fira Sans';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/fira-sans-latin-400-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fira Sans';font-style:italic;font-weight:700;font-display:swap;src:url(fonts/fira-sans-latin-ext-700-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fira Sans';font-style:italic;font-weight:700;font-display:swap;src:url(fonts/fira-sans-latin-700-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:light;--umb:#3b2417;--umbt:#f7efe4;--umbt2:#e7d9c6;--umba:#f3c47a;--umbacc:#e0a04a;--bg:#fbfaf7;--ink:#1d1712;--mut:#5e544b;--pan:#ffffff;--line:#e3dbd0;--och:#b8741f;--ochs:#f6e6cc;--ochk:#8a5413;--sky:#1f5fa8;--warn:#9a3412;--onsky:#ffffff;--onoch:#ffffff;--zas:rgba(0,0,0,.02);--bzb:#fdf2f2;--bzl:#9b2c2c;--bzh:#7a1f1f;--rfb:#fff8ec;--rfl:#8a5413;--rfh:#6b3f0c;--rft:#1d1712;--rmb:#fbf1df;--rml:#b8741f;--rmh:#6b3f0c;--rmt:#1d1712;--pz-bg:#f8f4eb;--pz-obrys:#40382f;--pz-wood:#c4a47b;--pz-wood-l:#a37b50;--pz-clay:#e9dfcb;--pz-clay-d:#b9a68a;--pz-rygle:#806343;--pz-izba:#ddc6a6;--pz-izba-l:#87765f;--pz-okno:#f4f0e6;--pz-konstr:#c8683f;--pz-grunt:#a1927e;--pz-tekst:#302a25;--pz-linia:#554b40;--pz-hl:#e0a04a;--pz-hl2:#c98a2b;--pz-woda:#4f8fd6}
 :root[data-theme=light]{color-scheme:light;--bg:#fbfaf7;--ink:#1d1712;--mut:#5e544b;--pan:#ffffff;--line:#e3dbd0;--och:#b8741f;--ochs:#f6e6cc;--ochk:#8a5413;--sky:#1f5fa8;--warn:#9a3412;--onsky:#ffffff;--onoch:#ffffff;--zas:rgba(0,0,0,.02);--bzb:#fdf2f2;--bzl:#9b2c2c;--bzh:#7a1f1f;--rfb:#fff8ec;--rfl:#8a5413;--rfh:#6b3f0c;--rft:#1d1712;--rmb:#fbf1df;--rml:#b8741f;--rmh:#6b3f0c;--rmt:#1d1712;--pz-bg:#f8f4eb;--pz-obrys:#40382f;--pz-wood:#c4a47b;--pz-wood-l:#a37b50;--pz-clay:#e9dfcb;--pz-clay-d:#b9a68a;--pz-rygle:#806343;--pz-izba:#ddc6a6;--pz-izba-l:#87765f;--pz-okno:#f4f0e6;--pz-konstr:#c8683f;--pz-grunt:#a1927e;--pz-tekst:#302a25;--pz-linia:#554b40;--pz-hl:#e0a04a;--pz-hl2:#c98a2b;--pz-woda:#4f8fd6}
 @media (prefers-color-scheme: dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17110d;--ink:#f2ece4;--mut:#b9ad9f;--pan:#221a14;--line:#3a2e25;--och:#e0a04a;--ochs:#3e2c17;--ochk:#e0a04a;--sky:#7fb2ee;--warn:#f0a07a;--onsky:#17110d;--onoch:#17110d;--zas:rgba(255,255,255,.03);--bzb:#3a1614;--bzl:#e07a6e;--bzh:#ffb4a8;--rfb:#2a1f14;--rfl:#e0a04a;--rfh:#f3c47a;--rft:#f2ece4;--rmb:#2b2012;--rml:#e0a04a;--rmh:#f3c47a;--rmt:#f2ece4;--pz-bg:#221a14;--pz-obrys:#0f0b08;--pz-wood:#8a6e4c;--pz-wood-l:#6b5338;--pz-clay:#5a4c3c;--pz-clay-d:#7a6a55;--pz-rygle:#a3825c;--pz-izba:#6e5a43;--pz-izba-l:#4a3c2d;--pz-okno:#c9d6e3;--pz-konstr:#c8683f;--pz-grunt:#7a6a57;--pz-tekst:#f2ece4;--pz-linia:#d8cbbb;--pz-hl:#e0a04a;--pz-hl2:#c98a2b;--pz-woda:#4f8fd6}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#17110d;--ink:#f2ece4;--mut:#b9ad9f;--pan:#221a14;--line:#3a2e25;--och:#e0a04a;--ochs:#3e2c17;--ochk:#e0a04a;--sky:#7fb2ee;--warn:#f0a07a;--onsky:#17110d;--onoch:#17110d;--zas:rgba(255,255,255,.03);--bzb:#3a1614;--bzl:#e07a6e;--bzh:#ffb4a8;--rfb:#2a1f14;--rfl:#e0a04a;--rfh:#f3c47a;--rft:#f2ece4;--rmb:#2b2012;--rml:#e0a04a;--rmh:#f3c47a;--rmt:#f2ece4;--pz-bg:#221a14;--pz-obrys:#0f0b08;--pz-wood:#8a6e4c;--pz-wood-l:#6b5338;--pz-clay:#5a4c3c;--pz-clay-d:#7a6a55;--pz-rygle:#a3825c;--pz-izba:#6e5a43;--pz-izba-l:#4a3c2d;--pz-okno:#c9d6e3;--pz-konstr:#c8683f;--pz-grunt:#7a6a57;--pz-tekst:#f2ece4;--pz-linia:#d8cbbb;--pz-hl:#e0a04a;--pz-hl2:#c98a2b;--pz-woda:#4f8fd6}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Barlow Semi Condensed",system-ui,sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Fira Sans",system-ui,sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
 .top{background:var(--umb);color:var(--umbt);padding:24px 16px}
 .top .row{max-width:720px;margin:0 auto}
 .top h1{font-size:clamp(28px,4vw,40px)}
@@ -64,7 +73,6 @@ footer{max-width:752px;margin:0 auto;padding:0 16px 24px;font-size:12.5px;color:
 <li>Google (Google Workspace, Apps Script) — dane mogą być przetwarzane poza EOG na podstawie mechanizmów przewidzianych w RODO (m.in. standardowe klauzule umowne).</li>
 <li>Dostawcy narzędzi wspierających pracę biura, w tym narzędzi opartych na sztucznej inteligencji, przetwarzający dane na nasze zlecenie — wyłącznie w zakresie obsługi Twojego zapytania.</li>
 <li>GitHub (hosting strony Poradnika) — serwer strony widzi adres IP odwiedzającego, jak każdy serwer WWW. Nie zapisujemy adresów IP.</li>
-<li>Google Fonts — strona pobiera czcionki z serwerów Google, które widzą adres IP odwiedzającego.</li>
 <li>Nie sprzedajemy danych i nie przekazujemy ich innym firmom do celów marketingowych.</li>
 </ul></section>
 
@@ -80,7 +88,7 @@ footer{max-width:752px;margin:0 auto;padding:0 16px 24px;font-size:12.5px;color:
 <p>Nie podejmujemy wobec Ciebie decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu. Każdą odpowiedź i wycenę przygotowuje i wysyła człowiek.</p></section>
 
 <section id="p8"><h2>8. Zmiany polityki</h2>
-<p class="wersja">Aktualna wersja: 26.11.2026.</p>
+<p class="wersja">Aktualna wersja: 27.11.2026.</p>
 <p>O istotnych zmianach informujemy na tej stronie.</p></section>
 </main>
 <footer>© 2026 J&amp;G Brokers Energy sp. z o.o. (REDUKS). Wszelkie prawa zastrzeżone.</footer>
