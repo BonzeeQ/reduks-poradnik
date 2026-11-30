@@ -31,4 +31,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://bonzeeq.github.io/reduks-poradnik/sitemap.xml
+Sitemap: https://poradnik.reduks.pl/sitemap.xml

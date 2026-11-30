@@ -305,7 +305,7 @@ a.opt{text-decoration:none}
     <div class="faq-lista" id="faq-lista"></div>
   </section>
 </main>
-<footer class="stopka" data-stopka>© 2026 J&amp;G Brokers Energy sp. z o.o. (REDUKS). Wszelkie prawa zastrzeżone. · <a href="https://bonzeeq.github.io/reduks-poradnik/polityka-prywatnosci.html" target="_blank" rel="noopener" data-polityka>Polityka prywatności</a></footer>
+<footer class="stopka" data-stopka>© 2026 J&amp;G Brokers Energy sp. z o.o. (REDUKS). Wszelkie prawa zastrzeżone. · <a href="https://poradnik.reduks.pl/polityka-prywatnosci.html" target="_blank" rel="noopener" data-polityka>Polityka prywatności</a></footer>
 
 <script id="kod-zapytania">
 var KOD_WERSJA = 1;
@@ -474,7 +474,7 @@ if (typeof module !== 'undefined' && module.exports) {
 <script>
 {
 const PRZEWODNIK_WERSJA = 'v6.7.4-2026-11-27';
-const KARTA_URZAD_URL = "https://bonzeeq.github.io/reduks-poradnik/karta-koncepcji.pdf";
+const KARTA_URZAD_URL = "https://poradnik.reduks.pl/karta-koncepcji.pdf";
 const ROZWIAZANIA_URL = '';
 const ADRES = (() => { try { return new URLSearchParams(location.search); } catch (er) { return new URLSearchParams(''); } })();
 const SPRAWA_Z_ADRESU = /^ZGL-\d{8}-[A-HJ-NP-Z2-9]{6}$/.test(ADRES.get('sprawa') || '') ? ADRES.get('sprawa') : '';
@@ -943,7 +943,7 @@ function regionBox() {
   return `<div class="box"><h3>Twoja okolica: ${esc(loc.region)}${loc.kod ? ' · ' + esc(loc.kod) : ''}</h3>${loc.kod && loc.pow.length ? `<p class="note" style="margin:0 0 6px">Kod ${esc(loc.kod)}: ${esc(kodOpis(loc.pow))}.</p>` : ''}${typy}</div>`;
 }
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbzMYMgPXGESku_VvYItB4NF3mu3_gkmgmhlWQYr1zB5xK64dWF1iG47yRoN1mManZd8nA/exec";
-const POLITYKA_URL = "https://bonzeeq.github.io/reduks-poradnik/polityka-prywatnosci.html";
+const POLITYKA_URL = "https://poradnik.reduks.pl/polityka-prywatnosci.html";
 const NUMER_RE = /^ZGL-\d{8}-[A-HJ-NP-Z2-9]{6}$/;
 let PROBA = { id: '', odcisk: '' };
 function nowyUuid() {
@@ -1932,7 +1932,7 @@ function formularz() {
     ${!st.temat && rozObszarPasuje() ? `<p class="note full" data-roz-wej style="margin:0">Do zapytania dołączymy wariant wybrany na karcie rozwiązań do remontu (${esc(ROZ_WEJSCIE_OPIS[ROZ_WEJSCIE[ROZ_Z_ADRESU.id.charAt(4)]] || '')}).</p>` : ''}
     <label class="chk full"><input type="checkbox" id="f-zgoda" required> Proszę o kontakt w sprawie tego zapytania i zgadzam się na przetwarzanie danych w tym celu.</label>
     <label class="chk full"><input type="checkbox" id="f-news"> Chcę dostawać newsletter REDUKS (nieobowiązkowe).</label>
-    <p class="note full" style="margin:0">Administratorem danych jest J&amp;G Brokers Energy sp. z o.o. (marka REDUKS), Lubań. Dane wykorzystamy wyłącznie do odpowiedzi na to zapytanie, a przy zaznaczonej zgodzie — do wysyłki newslettera. <a href="https://bonzeeq.github.io/reduks-poradnik/polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>.</p>
+    <p class="note full" style="margin:0">Administratorem danych jest J&amp;G Brokers Energy sp. z o.o. (marka REDUKS), Lubań. Dane wykorzystamy wyłącznie do odpowiedzi na to zapytanie, a przy zaznaczonej zgodzie — do wysyłki newslettera. <a href="https://poradnik.reduks.pl/polityka-prywatnosci.html" target="_blank" rel="noopener">Polityka prywatności</a>.</p>
     <input type="text" id="f-hp" name="kontrola_x7q" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <p class="err full" id="f-err" hidden></p>
     <div class="nav full"><button class="btn" type="button" data-act="back">Wstecz</button><button class="btn go" type="submit">Wyślij zapytanie</button></div>
