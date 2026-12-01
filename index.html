@@ -2564,10 +2564,11 @@ function mailOtworz(a) {
     a.dataset.gotowe = '1'; try { a.click(); } finally { a.dataset.gotowe = ''; }
   });
 }
-const FP = { MAX: 3, OKNO_MS: 10 * 60 * 1000, CZEKAJ_MS: 30000, LIMIT_KLUCZ: 'reduks_poradnik_wysylki',
+const FP = { MAX: 3, OKNO_MS: 10 * 60 * 1000, CZEKAJ_MS: 60000, LIMIT_KLUCZ: 'reduks_poradnik_wysylki',
   EMAIL: /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,24}$/,
   TEL: /^[0-9 +()\-]{6,30}$/, KOD: /^[A-HJKMNP-Z]{8}$/, ZP: /^ZP\/\d{4}\/\d{2}\/\d{1,6}$/ };
-const FP_WYS = { wysylamy: 'Wysyłamy zgłoszenie… to potrwa kilka sekund', sprawdzamy: 'Sprawdzamy, czy zgłoszenie dotarło… to potrwa kilka sekund' };
+const FP_WYS = { wysylamy: 'Wysyłamy zgłoszenie… to potrwa kilka sekund', sprawdzamy: 'Sprawdzamy, czy zgłoszenie dotarło… to potrwa kilka sekund', ponawiamy: 'Ponawiamy zapis zgłoszenia…' };
+const FP_AUTO_MS = 4000;
 let fpProba = { id: '', odcisk: '' }, fpWynik = null;
 function fpCzasy() {
   try { const v = JSON.parse(window.localStorage.getItem(FP.LIMIT_KLUCZ) || '[]'), t = Date.now();
@@ -2586,7 +2587,7 @@ function fpBlok(z, wstecz) {
     <label class="chk full"><input type="checkbox" id="fp-zgoda" required> <span>Proszę o odpowiedź na to zapytanie i zgadzam się na kontakt w tej sprawie.</span></label>
     <p class="note full" style="margin:0" data-tem-a2>${esc(TEM_MAIL.A2)}${polLink()}.</p>
     <div class="fp-hp" aria-hidden="true"><input type="text" id="fp-hp" name="kontrola_p9z" tabindex="-1" autocomplete="off"></div>
-    <p class="note full fp-czekaj" data-fp-czekaj>Po kliknięciu „Wyślij” poczekaj do 30 sekund — przygotowujemy Twoje zgłoszenie.</p>
+    <p class="note full fp-czekaj" data-fp-czekaj>Po kliknięciu „Wyślij” poczekaj do minuty — przygotowujemy Twoje zgłoszenie.</p>
     <div class="nav full">${wstecz || ''}<button class="btn go" type="submit" id="fp-wyslij"${ilWymagane() && ilBiezaca() === null ? ' disabled aria-describedby="fp-il-kom"' : ''}>Wyślij zapytanie</button><div class="fp-wys" id="fp-wys" role="status" aria-live="polite" hidden><span id="fp-wys-t">${FP_WYS.wysylamy}</span><span class="fp-pasek" aria-hidden="true"><span></span></span></div></div>
     <p class="err full" id="fp-err" role="alert" hidden></p>
     <div class="full box fp-zapas" id="fp-zapas" data-fp-zapas hidden><p style="margin:0">Możesz też wysłać zapytanie z własnej poczty na adres <b id="fp-adres">${esc(TEM_MAIL.ADRES)}</b> — treść jest już przygotowana.</p>
@@ -2608,7 +2609,7 @@ const FP_KOM = {
   w_toku: 'Zapytanie jest właśnie zapisywane — spróbuj ponownie za chwilę.',
   blad: 'Nie udało się potwierdzić wysłania. Spróbuj ponownie — ponowne wysłanie nie utworzy drugiego zgłoszenia — albo wyślij zapytanie e-mailem.'
 };
-const FP_STATUS = { PO_MS: [2000, 6000], CZEKAJ_MS: 6000, ID: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i };
+const FP_STATUS = { PO_MS: [2000, 6000, 15000, 30000], CZEKAJ_MS: 6000, ID: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i };
 let fpStatusN = 0;
 function fpStatusJsonp(baza, id) {
   return new Promise(res => {
@@ -2713,6 +2714,10 @@ function fpWyslij() {
     if (!o || typeof o !== 'object') { if (wt) wt.textContent = FP_WYS.sprawdzamy; status(0); return; }
     FP_W_TOKU = false;
     const k = typeof o.kod === 'string' ? o.kod : '';
+    if (k === 'zapis' && fpProba.id === id && !fpProba.auto) {
+      fpProba.auto = true; if (wt) wt.textContent = FP_WYS.ponawiamy;
+      setTimeout(() => { if (naEkranie()) fpWyslij(); }, FP_AUTO_MS); return;
+    }
     if (k === 'walidacja') { fpBlad('Sprawdź pola formularza' + (FP_POLA[o.pole] ? ': ' + FP_POLA[o.pole] : '') + '.'); return; }
     fpBlad(FP_KOM[k] || FP_KOM.blad, k !== 'w_toku');
   };
