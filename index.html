@@ -216,6 +216,8 @@ pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-rad
 .kalk-nagl[hidden]{display:none}
 .kalk-nagl:hover,.kalk-nagl:focus-visible{background:color-mix(in srgb,var(--umbt) 12%,transparent)}
 .kalk-nagl:focus-visible{outline:3px solid var(--umba);outline-offset:2px}
+
+.kalk-nagl:not([hidden]) + .nagl-slownik{margin-left:var(--s2)}
 .opts.kalk-start-opts{margin-bottom:var(--s3)}
 .opts.kalk-start-opts>.opt{flex:0 0 100%}   
 a.opt{text-decoration:none}
@@ -286,6 +288,7 @@ label.chk,.uslugi .chk,.op-form .chk{min-height:44px;align-items:center}
       <h1>Co dzieje się w Twoim starym domu?</h1>
       <p>Opisz problem w kilku krokach. Sprawdzimy, jakie materiały pasują i kiedy najpierw potrzebny jest audyt.</p>
       <a class="kalk-nagl" id="kalk-nagl" data-kalk-naglowek target="_blank" rel="noopener" hidden>Kalkulator materiału</a>
+      <a class="kalk-nagl nagl-slownik" id="slownik-nagl" href="https://poradnik.reduks.pl/slownik/">Słownik</a>
     </div>
   </div>
   <div style="height:18px"></div>
