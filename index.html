@@ -64,9 +64,14 @@ h1,h2,h3{font-family:"Fira Sans",system-ui,sans-serif;line-height:1.05;letter-sp
 .legend b{color:var(--umba)}
 .card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:var(--s3)}
 @media(min-width:600px){.card{padding:var(--s4)}}
-.steps{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);margin:0 0 var(--s3);padding:0;list-style:none}
-.steps li{font-size:13px;padding:var(--s1) 10px;border-radius:99px;background:var(--ochs);color:var(--mut)}
-.steps li.on{background:var(--ochk);color:var(--onoch)}
+
+.steps{display:flex;gap:3px;margin:0 0 6px;padding:0;list-style:none;cursor:default;user-select:none}
+.steps li{flex:1 1 0;min-width:6px;height:6px;border-radius:3px;background:var(--krokp,#a08c78);border:0;box-shadow:none;cursor:default;pointer-events:none}
+
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){--krokp:#7d6b5a}}:root[data-theme=dark]{--krokp:#7d6b5a}
+.steps li.done{background:var(--och)}
+.steps li.on{background:var(--ink)}
+.krok-tekst{margin:0 0 var(--s3);font-size:14px;color:var(--mut);cursor:default}.krok-tekst b{color:var(--ink);font-weight:700}
 .card h2{font-size:clamp(24px,2.8vw,30px);margin-bottom:var(--s2);scroll-margin-top:var(--s3)}
 .lead{color:var(--mut);margin:0 0 var(--s3)}
 .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2)}
@@ -359,7 +364,8 @@ label.chk,.uslugi .chk,.op-form .chk{min-height:44px;align-items:center}
   </aside>
 
   <section class="card" aria-live="polite">
-    <ol class="steps" id="steps"></ol>
+    <ol class="steps" id="steps" aria-label="Postęp"></ol>
+    <p class="krok-tekst" id="krok-tekst" aria-live="polite"></p>
     <div id="view"></div>
     <div id="op"></div>
     <p class="note zastrz"><b>Ważne.</b> Poradnik ma charakter informacyjny i poglądowy. Ma zwrócić uwagę na podstawowe kwestie przy remoncie starego domu i na błędy, które bywają kosztowne. Wskazówki dobieramy na podstawie Twoich odpowiedzi, bez oględzin budynku, i nie są ekspertyzą, opinią techniczną, projektem budowlanym ani poradą prawną. Poradnik nie zastępuje pracy konstruktora, inżyniera z uprawnieniami budowlanymi, architekta ani uzgodnień z konserwatorem zabytków. Przed pracami przy konstrukcji, dachu, fundamentach, instalacjach albo w budynku objętym ochroną skonsultuj się z osobą uprawnioną. O zakresie i sposobie prac decydujesz samodzielnie.</p>
@@ -3084,7 +3090,9 @@ function renderWidok() {
   const total = a ? qsOf(a).length + 2 : 1;
   const labels = ['Region', 'Kod pocztowy', 'Problem'].concat(st.temat ? ['Kontakt'] : a ? qsOf(a).map((q, i) => 'Pytanie ' + (i + 1)).concat(['Rozwiązanie', 'Kontakt']) : []);
   const cur = !loc.region ? 0 : !loc.kodDone ? 1 : st.temat ? 3 : 2 + st.step;
-  $('#steps').innerHTML = labels.map((l, i) => `<li class="${i === cur ? 'on' : ''}">${l}</li>`).join('');
+  $('#steps').innerHTML = labels.map((l, i) => `<li class="${i === cur ? 'on' : i < cur ? 'done' : ''}"${i === cur ? ' aria-current="step"' : ''}><span class="vh">${l}</span></li>`).join('');
+  { const k = Math.min(cur, labels.length - 1), el = document.getElementById('krok-tekst');
+    if (el) el.innerHTML = 'Krok ' + (k + 1) + ' z ' + labels.length + ': <b>' + esc(labels[k]) + '</b>'; }
   const qAkt = a && st.step >= 1 && st.step <= qsOf(a).length ? qsOf(a)[st.step - 1] : null, hlQ = qAkt && qAkt.hl ? qAkt.hl : '';
   const T = !a && tem && loc.kodDone && !st.sent ? TEMATY[tem.k] : null;
   const G = !a && !T && grupa && loc.kodDone && !st.sent ? GRUPY[grupa] : null;
