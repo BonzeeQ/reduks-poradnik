@@ -2652,6 +2652,7 @@ function fpCzasy() {
 function fpZapiszCzas() { try { window.localStorage.setItem(FP.LIMIT_KLUCZ, JSON.stringify(fpCzasy().concat([Date.now()]).slice(-FP.MAX))); } catch (er) {} }
 const fpLinie = z => z.linie.map(l => `<li>${esc(l)}</li>`).join('');
 function fpBlok(z, wstecz) {
+  if (fpLista) return fplBlok(wstecz);
   return `<form id="fp-form" class="fp" novalidate data-fp>
     <div class="box full fp-opis" data-fp-opis><p style="margin:0"><b>Twoje zapytanie</b></p><ul id="fp-linie">${fpLinie(z)}</ul></div>
     <div class="full">${ilBlok()}${uslugiBlok(false)}</div>
@@ -2722,7 +2723,7 @@ function fpStatus(id) {
     .then(o => (o && o.ok === true && FP.ZP.test(String(o.zp || '')) ? o : null), () => null);
 }
 function fpSukces(kod, zp) {
-  FP_W_TOKU = false;
+  FP_W_TOKU = false; fpKopiaCzysc(); fpKopiaUkryj();
   fpWynik = { kod: FP.KOD.test(String(kod || '')) ? String(kod) : '', zp: FP.ZP.test(String(zp || '')) ? String(zp) : '' };
   fpProba = { id: '', odcisk: '' }; render();
 }
@@ -2770,6 +2771,7 @@ function fpWyslij() {
   if (nowe && fpCzasy().length >= FP.MAX) { fpBlad(FP_KOM.limit, true); return; }
   if (nowe) { fpProba = { id: fpUuid(), odcisk: odcisk }; fpZapiszCzas(); }
   dane.id = fpProba.id;
+  fpKopiaZapisz(dane);
   const b = g('fp-wyslij'), e = g('fp-err'), ws = g('fp-wys'), wt = g('fp-wys-t'), id = dane.id; FP_W_TOKU = true;
   if (b) { b.disabled = true; b.textContent = 'Wysyłanie…'; b.hidden = true; } if (ws) ws.hidden = false; if (e) e.hidden = true; if (wt) wt.textContent = FP_WYS.wysylamy;
   let po = false, zegar = null;
@@ -2794,6 +2796,7 @@ function fpWyslij() {
       setTimeout(() => { if (naEkranie()) fpWyslij(); }, FP_AUTO_MS); return;
     }
     if (k === 'walidacja') { fpBlad('Sprawdź pola formularza' + (FP_POLA[o.pole] ? ': ' + FP_POLA[o.pole] : '') + '.'); return; }
+    if (k === 'LIMIT') { fpProba = { id: '', odcisk: '' }; fpLista = { stan: 'form' }; render(); return; }
     fpBlad(FP_KOM[k] || FP_KOM.blad, k !== 'w_toku');
   };
   try {
@@ -2817,6 +2820,100 @@ function fpKopiuj() {
     if (st_) st_.textContent = 'Nie udało się skopiować — zaznacz kod powyżej i skopiuj go ręcznie.';
   };
   try { navigator.clipboard.writeText(t).then(ok, zapas); } catch (er) { zapas(); }
+}
+const FP_KOPIA = { WLACZONA: false, KLUCZ: 'reduks_poradnik_kopia', MAX_MS: 24 * 3600 * 1000 };
+function fpKopiaZapisz(dane) { if (!FP_KOPIA.WLACZONA) return; try { window.sessionStorage.setItem(FP_KOPIA.KLUCZ, JSON.stringify({ t: Date.now(), dane: dane })); } catch (er) {} }
+function fpKopiaCzysc() { try { window.sessionStorage.removeItem(FP_KOPIA.KLUCZ); } catch (er) {} }
+function fpKopiaCzytaj() {
+  if (!FP_KOPIA.WLACZONA) return null;
+  try {
+    const v = JSON.parse(window.sessionStorage.getItem(FP_KOPIA.KLUCZ) || 'null');
+    if (!v || typeof v !== 'object' || !v.dane || v.dane.typ !== 'zapytanie_p' || !FP_STATUS.ID.test(String(v.dane.id || ''))) return null;
+    if (!(typeof v.t === 'number' && Date.now() - v.t < FP_KOPIA.MAX_MS)) { fpKopiaCzysc(); return null; }
+    return v.dane;
+  } catch (er) { return null; }
+}
+function fpKopiaUkryj() { const r = document.getElementById('fp-kopia'); if (r && r.parentNode) r.parentNode.removeChild(r); }
+function fpKopiaPokaz() {
+  const dane = fpKopiaCzytaj(), baza = konfigBaza(), v = document.getElementById('view');
+  if (!dane || !baza || !formularzDostepny() || !v || document.getElementById('fp-kopia')) return;
+  const r = document.createElement('div');
+  r.id = 'fp-kopia'; r.className = 'box fp-kopia'; r.setAttribute('role', 'region'); r.setAttribute('aria-label', 'Niewysłane zapytanie');
+  r.innerHTML = `<p style="margin:0"><b>Masz niewysłane zapytanie — wyślij ponownie.</b> Brak potwierdzenia, że dotarło. Ponowne wysłanie nie utworzy drugiego zgłoszenia.</p>
+    <div class="nav"><button class="btn go" type="button" data-fp-kopia="wyslij">Wyślij ponownie</button><button class="btn" type="button" data-fp-kopia="odrzuc">Odrzuć</button></div>
+    <p class="note" data-fp-kopia-stan aria-live="polite"></p>`;
+  const kar = v.parentNode, kroki = document.getElementById('steps');
+  kar.insertBefore(r, kroki && kroki.parentNode === kar ? kroki : v);
+  let wToku = false;
+  r.addEventListener('click', e => {
+    const b = e.target.closest('button[data-fp-kopia]'); if (!b || wToku) return;
+    const stan = r.querySelector('[data-fp-kopia-stan]');
+    if (b.dataset.fpKopia === 'odrzuc') { fpKopiaCzysc(); fpKopiaUkryj(); return; }
+    wToku = true; b.disabled = true; if (stan) stan.textContent = FP_WYS.wysylamy;
+    const nie = () => { wToku = false; b.disabled = false; if (stan) stan.textContent = 'Nie udało się potwierdzić wysłania. Spróbuj ponownie za chwilę albo napisz na ' + TEM_MAIL.ADRES + '.'; };
+    const poStatusie = () => fpStatus(dane.id).then(o => { if (o) fpSukces(o.kod_sprawy, o.zp); else nie(); }, nie);
+    try {
+      postJson(baza, dane).then(o => {
+        if (o && o.ok === true) { fpSukces(o.kod, o.zp); return; }
+        if (o && typeof o === 'object' && o.kod === 'walidacja') { fpKopiaCzysc(); wToku = false; if (stan) stan.textContent = 'Tego zgłoszenia nie da się wysłać ponownie — wypełnij formularz jeszcze raz.'; return; }
+        poStatusie();
+      }, poStatusie);
+    } catch (er) { nie(); }
+  });
+}
+let fpLista = null;
+const FPL = { OPIS_MAX: 500, CZEKAJ_MS: 20000,
+  TYTUL: 'Dziś mamy komplet zapytań',
+  TEKST: 'Każdą wycenę przygotowujemy ręcznie, z kartami technicznymi w ręku, dlatego przyjmujemy ograniczoną liczbę zapytań dziennie. Dzisiejszy limit już się wyczerpał. Zostaw e-mail, a odezwiemy się jako pierwsi, gdy zwolni się miejsce — zwykle następnego dnia roboczego. W tym czasie możesz dalej korzystać z poradnika: odpowiedzi, kalkulatora materiałów i słownika.',
+  ZGODA: 'Zgadzam się na kontakt w tej sprawie, gdy zwolni się miejsce.',
+  A2: 'Administratorem Twoich danych jest J&G Brokers Energy sp. z o.o. (marka REDUKS), Radogoszcz 67a, 59-800 Lubań. Adres e-mail i opis wykorzystamy wyłącznie do kontaktu w tej sprawie (Twoja zgoda, art. 6 ust. 1 lit. a RODO), najdłużej przez 30 dni. Szczegóły i Twoje prawa: ',
+  OK: 'Twój adres jest na liście. Odezwiemy się jako pierwsi, gdy zwolni się miejsce — zwykle następnego dnia roboczego.',
+  BLAD: 'Nie udało się zapisać. Spróbuj ponownie za chwilę albo napisz na ' + TEM_MAIL.ADRES + '.',
+  LIMIT: 'Za dużo zapisów w krótkim czasie — spróbuj ponownie za kilka minut.' };
+function fplBlok(wstecz) {
+  if (fpLista && fpLista.stan === 'ok') return `<div class="box fp-lista" data-fp-lista-ok><h3 style="margin-top:0">${esc(FPL.TYTUL)}</h3><p style="margin:0">${esc(FPL.OK)}</p></div>
+    <div class="nav">${wstecz || ''}</div>`;
+  return `<form id="fpl-form" class="fp" novalidate data-fp-lista>
+    <div class="box full fp-lista"><h3 style="margin-top:0">${esc(FPL.TYTUL)}</h3><p style="margin:0" data-fpl-tekst>${esc(FPL.TEKST)}</p></div>
+    <label class="f full">E-mail<input type="email" id="fpl-mail" name="email" autocomplete="email" maxlength="120" required></label>
+    <label class="f full">Krótki opis sprawy (opcjonalnie)<textarea id="fpl-opis" name="opis" maxlength="${FPL.OPIS_MAX}"></textarea></label>
+    <label class="chk full"><input type="checkbox" id="fpl-zgoda"> <span>${esc(FPL.ZGODA)}</span></label>
+    <p class="note full" style="margin:0" data-fpl-a2>${esc(FPL.A2)}${polLink()}.</p>
+    <div class="fp-hp" aria-hidden="true"><input type="text" id="fpl-hp" name="kontrola_l7q" tabindex="-1" autocomplete="off"></div>
+    <div class="nav full">${wstecz || ''}<button class="btn go" type="submit" id="fpl-wyslij">Zapisz mnie</button></div>
+    <p class="err full" id="fpl-err" role="alert" hidden></p>
+  </form>`;
+}
+function fplBlad(t) {
+  const e = document.getElementById('fpl-err'), b = document.getElementById('fpl-wyslij');
+  if (fpLista) fpLista.stan = 'form';
+  if (e) { e.hidden = false; e.textContent = t; } if (b) { b.disabled = false; b.textContent = 'Zapisz mnie'; }
+}
+function fplWyslij() {
+  if (!fpLista || fpLista.stan !== 'form') return;
+  const g = id => document.getElementById(id);
+  const email = String(g('fpl-mail').value || '').trim(), opis = String(g('fpl-opis').value || ''), zgoda = !!g('fpl-zgoda').checked;
+  const brak = [];
+  if (email.length > 120 || !FP.EMAIL.test(email)) brak.push(FP_POLA.email);
+  if (opis.length > FPL.OPIS_MAX) brak.push('krótszy opis (do ' + FPL.OPIS_MAX + ' znaków)');
+  if (!zgoda) brak.push('zgodę na kontakt w tej sprawie');
+  if (brak.length) { fplBlad('Uzupełnij: ' + brak.join(', ') + '.'); return; }
+  let d = {}; try { d = (aktualneZapytanie() || {}).d || {}; } catch (er) { d = {}; }
+  const dane = { typ: 'oczekujacy', v: 1, hp: String(g('fpl-hp') ? g('fpl-hp').value : '').trim(), email: email, zgoda: true };
+  if (opis.trim()) dane.opis = opis.trim();
+  if (loc.region) dane.region = String(loc.region).slice(0, 60);
+  if (d.o) dane.o = d.o;
+  if (d.q) dane.q = d.q;
+  fpLista.stan = 'wysylanie';
+  const b = g('fpl-wyslij'), e = g('fpl-err'); if (b) { b.disabled = true; b.textContent = 'Zapisujemy…'; } if (e) e.hidden = true;
+  let po = false;
+  const koniec = o => {
+    if (po) return; po = true; clearTimeout(zegar);
+    if (o && o.ok === true) { fpLista = { stan: 'ok' }; ga('lista_oczekujacych_zapis', {}); render(); return; }
+    fplBlad(o && o.kod === 'walidacja' && FP_POLA[o.pole] ? 'Sprawdź pole: ' + FP_POLA[o.pole] + '.' : o && o.kod === 'limit' ? FPL.LIMIT : FPL.BLAD);
+  };
+  const zegar = setTimeout(() => koniec(null), FPL.CZEKAJ_MS);
+  try { postJson(konfigBaza(), dane).then(koniec, () => koniec(null)); } catch (er) { koniec(null); }
 }
 const BANK = (() => { try { const d = JSON.parse(document.getElementById('bank-faq').textContent); return Array.isArray(d.karty) ? d.karty : []; } catch (er) { return []; } })();
 const BANK_GRUPY = ['Kupuję / planuję', 'Naprawiam', 'Ocieplam / ogrzewam', 'Wykańczam', 'Formalności / koszty'];
@@ -3373,7 +3470,7 @@ document.addEventListener('click', e => {
   if (act === 'fpkopiuj') { fpKopiuj(); return; }
   if (act === 'fpkopadres') { fpKopiujAdres(); return; }
   if (act === 'fpkoptresc') { fpKopiujTresc(); return; }
-  if (act === 'reset') { fpWynik = null; faqK = null; pyt = null; st = { area: null, step: 0, ans: {}, sent: null }; grupa = null; pod = null; tem = null; domZapomnij(); kontaktZeruj(); render(); }
+  if (act === 'reset') { fpWynik = null; fpLista = null; faqK = null; pyt = null; st = { area: null, step: 0, ans: {}, sent: null }; grupa = null; pod = null; tem = null; domZapomnij(); kontaktZeruj(); render(); }
   if (act === 'locback') { loc.region = null; loc.spr = null; render(); }
   if (act === 'kodback') { loc.kodDone = false; render(); }
   if (act === 'kodskip') { domZapomnij(); loc.kod = null; loc.pow = []; loc.spr = null; loc.kodDone = true; poKodzie(); render(); }
@@ -3393,6 +3490,7 @@ document.addEventListener('submit', e => {
   if (e.target && e.target.id === 'fp-form') { IL.proba = true; ilPrzycisk(); }
   if (e.target && e.target.id === 'op-form') { opZatwierdz(); return; }
   if (e.target && e.target.id === 'fp-form') { fpWyslij(); return; }
+  if (e.target && e.target.id === 'fpl-form') { fplWyslij(); return; }
   const g = id => document.getElementById(id);
   const err = g('f-err'); const mail = g('f-mail').value.trim();
   const brak = [];
@@ -3456,6 +3554,7 @@ window.addEventListener('load', () => postWys(false));
 window.addEventListener('message', (e) => { if (window.parent !== window && e.source === window.parent && e.data && e.data.reduksPoradnikPing) postWys(false); });
 faqRender();
 render();
+fpKopiaPokaz();
 }
 </script>
 <script id="zgoda-ga" data-strona="poradnik">(function(){
@@ -3464,7 +3563,7 @@ var S=D.currentScript,STRONA=(S&&S.getAttribute('data-strona'))||'';
 var RAMKA=(function(){try{return W.self!==W.top;}catch(e){return true;}})(),KONTEKST=RAMKA?'ramka':'strona';
 var AKTYWNE=location.protocol==='https:';
 var POL='https://poradnik.reduks.pl/polityka-prywatnosci.html',TEKST='Ciasteczko? Z Twoją zgodą Google Analytics policzy anonimowo, które części poradnika pomagają, a które trzeba poprawić. Bez reklam i bez danych, które pozwalają Cię rozpoznać. Poradnik działa tak samo, jeśli odmówisz. Szczegóły: ',KROTKI='Ciasteczko? Z Twoją zgodą Google Analytics anonimowo policzy, co w poradniku pomaga. Szczegóły: ',DYMEK='Nic nie szkodzi, więcej dla nas :)';
-var PARAMY={krok_1_klik:['grupa','kraina'],region_wybrany:['region'],problem_wybrany:['obszar','problem'],krok:['numer_kroku','nazwa_kroku'],krok_wstecz:['z_kroku'],wynik_pokazany:['id_karty','typ'],klik_kalkulator:['zrodlo'],klik_slownik:['zrodlo'],haslo_otwarte:['id_hasla'],faq_otwarte:['grupa','id_pytania'],nie_znalazlem:['id_ekranu'],formularz_otwarty:[],formularz_wyslany:['wynik'],ocena:['wartosc']};
+var PARAMY={krok_1_klik:['grupa','kraina'],region_wybrany:['region'],problem_wybrany:['obszar','problem'],krok:['numer_kroku','nazwa_kroku'],krok_wstecz:['z_kroku'],wynik_pokazany:['id_karty','typ'],klik_kalkulator:['zrodlo'],klik_slownik:['zrodlo'],haslo_otwarte:['id_hasla'],faq_otwarte:['grupa','id_pytania'],nie_znalazlem:['id_ekranu'],formularz_otwarty:[],formularz_wyslany:['wynik'],ocena:['wartosc'],lista_oczekujacych_zapis:[]};
 var ZLE=/@|\d{2}\s*-\s*\d{3}|ZP\/|WY\/|BZQ|ZGL-|:\/\/|\d{6}/i;
 var WRAZLIWE=/^(sprawa|kod|kod_pocztowy|email|mail|tel|telefon|imie|nazwisko|numer|nr|zp)$/i;
 var stan=null,zaladowany=false;

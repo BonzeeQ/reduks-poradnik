@@ -26,7 +26,7 @@ var S=D.currentScript,STRONA=(S&&S.getAttribute('data-strona'))||'';
 var RAMKA=(function(){try{return W.self!==W.top;}catch(e){return true;}})(),KONTEKST=RAMKA?'ramka':'strona';
 var AKTYWNE=location.protocol==='https:';
 var POL='https://poradnik.reduks.pl/polityka-prywatnosci.html',TEKST='Ciasteczko? Z Twoją zgodą Google Analytics policzy anonimowo, które części poradnika pomagają, a które trzeba poprawić. Bez reklam i bez danych, które pozwalają Cię rozpoznać. Poradnik działa tak samo, jeśli odmówisz. Szczegóły: ',KROTKI='Ciasteczko? Z Twoją zgodą Google Analytics anonimowo policzy, co w poradniku pomaga. Szczegóły: ',DYMEK='Nic nie szkodzi, więcej dla nas :)';
-var PARAMY={krok_1_klik:['grupa','kraina'],region_wybrany:['region'],problem_wybrany:['obszar','problem'],krok:['numer_kroku','nazwa_kroku'],krok_wstecz:['z_kroku'],wynik_pokazany:['id_karty','typ'],klik_kalkulator:['zrodlo'],klik_slownik:['zrodlo'],haslo_otwarte:['id_hasla'],faq_otwarte:['grupa','id_pytania'],nie_znalazlem:['id_ekranu'],formularz_otwarty:[],formularz_wyslany:['wynik'],ocena:['wartosc']};
+var PARAMY={krok_1_klik:['grupa','kraina'],region_wybrany:['region'],problem_wybrany:['obszar','problem'],krok:['numer_kroku','nazwa_kroku'],krok_wstecz:['z_kroku'],wynik_pokazany:['id_karty','typ'],klik_kalkulator:['zrodlo'],klik_slownik:['zrodlo'],haslo_otwarte:['id_hasla'],faq_otwarte:['grupa','id_pytania'],nie_znalazlem:['id_ekranu'],formularz_otwarty:[],formularz_wyslany:['wynik'],ocena:['wartosc'],lista_oczekujacych_zapis:[]};
 var ZLE=/@|\d{2}\s*-\s*\d{3}|ZP\/|WY\/|BZQ|ZGL-|:\/\/|\d{6}/i;
 var WRAZLIWE=/^(sprawa|kod|kod_pocztowy|email|mail|tel|telefon|imie|nazwisko|numer|nr|zp)$/i;
 var stan=null,zaladowany=false;

@@ -59,7 +59,8 @@ footer{max-width:752px;margin:0 auto;padding:0 16px 24px;font-size:12.5px;color:
 <tr><td data-k="Skąd">Google Analytics 4 — tylko za Twoją zgodą</td><td data-k="Jakie dane">dane opisane w pkt 6</td><td data-k="Cel">wiedza, które części poradnika pomagają, skąd przychodzą odwiedzający i ile czasu spędzają na stronie</td><td data-k="Podstawa prawna">art. 6 ust. 1 lit. a RODO (zgoda; art. 399 Prawa komunikacji elektronicznej)</td></tr>
 <tr><td data-k="Skąd">Opinia o Poradniku</td><td data-k="Jakie dane">treść opinii; adres e-mail tylko po zaznaczeniu osobnej zgody na kontakt</td><td data-k="Cel">poprawa Poradnika, odpowiedź na opinię</td><td data-k="Podstawa prawna">art. 6 ust. 1 lit. a i f RODO</td></tr>
 </tbody></table>
-<p>Każde zapytanie z formularza dostaje kod sprawy (8 liter). Służy wyłącznie do łączenia kolejnych wiadomości z tą samą sprawą.</p></section>
+<p>Każde zapytanie z formularza dostaje kod sprawy (8 liter). Służy wyłącznie do łączenia kolejnych wiadomości z tą samą sprawą.</p>
+<p id="lista-oczekujacych">Lista oczekujących. Gdy dzienny limit zapytań o wycenę jest wyczerpany, możesz zostawić adres e-mail i krótki opis sprawy. Wykorzystujemy je wyłącznie po to, żeby skontaktować się z Tobą w tej sprawie, gdy zwolni się miejsce (podstawa: Twoja zgoda, art. 6 ust. 1 lit. a RODO). Przechowujemy je do czasu kontaktu, nie dłużej niż 30 dni, chyba że przejdziesz do zapytania o wycenę. Zgodę możesz wycofać w każdej chwili.</p></section>
 
 <section id="p3"><h2>3. Jak długo przechowujemy dane</h2>
 <ul>
@@ -73,6 +74,7 @@ footer{max-width:752px;margin:0 auto;padding:0 16px 24px;font-size:12.5px;color:
 <section id="p4"><h2>4. Odbiorcy danych</h2>
 <ul>
 <li>Google (Google Workspace, Apps Script) — dane mogą być przetwarzane poza EOG na podstawie mechanizmów przewidzianych w RODO (m.in. standardowe klauzule umowne).</li>
+<li>Kalkulator materiałów działa na serwerach Google (Google Ireland Ltd) jako aplikacja Google Apps Script. Po otwarciu strony kalkulatora Twoja przeglądarka łączy się z serwerami Google — jest to niezbędne do działania kalkulatora; nie służy statystykom ani reklamom.</li>
 <li>Dostawcy narzędzi wspierających pracę biura, w tym narzędzi opartych na sztucznej inteligencji, przetwarzający dane na nasze zlecenie — wyłącznie w zakresie obsługi Twojego zapytania.</li>
 <li>GitHub (hosting strony Poradnika) — serwer strony widzi adres IP odwiedzającego, jak każdy serwer WWW. Nie zapisujemy adresów IP.</li>
 <li>Google Ireland Ltd, Gordon House, Barrow Street, Dublin 4, Irlandia (Google Analytics 4) — wyłącznie za Twoją zgodą, zasady w pkt 6.</li>
@@ -110,7 +112,7 @@ var S=D.currentScript,STRONA=(S&&S.getAttribute('data-strona'))||'';
 var RAMKA=(function(){try{return W.self!==W.top;}catch(e){return true;}})(),KONTEKST=RAMKA?'ramka':'strona';
 var AKTYWNE=location.protocol==='https:';
 var POL='https://poradnik.reduks.pl/polityka-prywatnosci.html',TEKST='Ciasteczko? Z Twoją zgodą Google Analytics policzy anonimowo, które części poradnika pomagają, a które trzeba poprawić. Bez reklam i bez danych, które pozwalają Cię rozpoznać. Poradnik działa tak samo, jeśli odmówisz. Szczegóły: ',KROTKI='Ciasteczko? Z Twoją zgodą Google Analytics anonimowo policzy, co w poradniku pomaga. Szczegóły: ',DYMEK='Nic nie szkodzi, więcej dla nas :)';
-var PARAMY={krok_1_klik:['grupa','kraina'],region_wybrany:['region'],problem_wybrany:['obszar','problem'],krok:['numer_kroku','nazwa_kroku'],krok_wstecz:['z_kroku'],wynik_pokazany:['id_karty','typ'],klik_kalkulator:['zrodlo'],klik_slownik:['zrodlo'],haslo_otwarte:['id_hasla'],faq_otwarte:['grupa','id_pytania'],nie_znalazlem:['id_ekranu'],formularz_otwarty:[],formularz_wyslany:['wynik'],ocena:['wartosc']};
+var PARAMY={krok_1_klik:['grupa','kraina'],region_wybrany:['region'],problem_wybrany:['obszar','problem'],krok:['numer_kroku','nazwa_kroku'],krok_wstecz:['z_kroku'],wynik_pokazany:['id_karty','typ'],klik_kalkulator:['zrodlo'],klik_slownik:['zrodlo'],haslo_otwarte:['id_hasla'],faq_otwarte:['grupa','id_pytania'],nie_znalazlem:['id_ekranu'],formularz_otwarty:[],formularz_wyslany:['wynik'],ocena:['wartosc'],lista_oczekujacych_zapis:[]};
 var ZLE=/@|\d{2}\s*-\s*\d{3}|ZP\/|WY\/|BZQ|ZGL-|:\/\/|\d{6}/i;
 var WRAZLIWE=/^(sprawa|kod|kod_pocztowy|email|mail|tel|telefon|imie|nazwisko|numer|nr|zp)$/i;
 var stan=null,zaladowany=false;
