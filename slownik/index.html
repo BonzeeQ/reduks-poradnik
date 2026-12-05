@@ -884,7 +884,14 @@ w.appendChild(p);w.appendChild(r);b.appendChild(w);
 if(RAMKA)D.body.insertBefore(b,D.body.firstChild);else{D.body.appendChild(b);dol=D.body.style.paddingBottom;D.body.style.paddingBottom=b.offsetHeight+'px';}}
 function dymek(){if(!D.body)return;styl();var t=D.createElement('div');t.className='zg-d'+(RAMKA?' zg-r':'');t.setAttribute('role','status');t.setAttribute('data-zgoda-dymek','');t.textContent=DYMEK;
 if(RAMKA)D.body.insertBefore(t,D.body.firstChild);else D.body.appendChild(t);setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},3000);}
-function decyzja(d){ukryj();zapisz(d);stan=d;if(d==='tak')wlacz();else{var byl=zaladowany;wycofaj();if(byl){try{location.reload();}catch(e){}}else dymek();}}
+function blokada(){var H=/^(https?:)?\/\/([^\/?#]*\.)?(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net)([\/:?#]|$)/i;
+function zly(u){try{return H.test(String(u&&typeof u==='object'&&'url' in u?u.url:u));}catch(e){return false;}}
+try{var sb=W.navigator.sendBeacon;if(sb)W.navigator.sendBeacon=function(u){return zly(u)?true:sb.apply(W.navigator,arguments);};}catch(e){}
+try{var f=W.fetch;if(f)W.fetch=function(u){return zly(u)?new Promise(function(){}):f.apply(W,arguments);};}catch(e){}
+try{var X=W.XMLHttpRequest.prototype,xo=X.open,xs=X.send;X.open=function(m,u){this.__zg=zly(u);return xo.apply(this,arguments);};X.send=function(){if(this.__zg)return;return xs.apply(this,arguments);};}catch(e){}
+[W.HTMLImageElement,W.HTMLScriptElement,W.HTMLIFrameElement].forEach(function(K){try{var d=Object.getOwnPropertyDescriptor(K.prototype,'src');Object.defineProperty(K.prototype,'src',{configurable:true,get:d.get,set:function(v){if(zly(v))return;d.set.call(this,v);}});}catch(e){}});
+try{var sa=W.Element.prototype.setAttribute;W.Element.prototype.setAttribute=function(n,v){if(/^src$/i.test(String(n))&&zly(v))return;return sa.apply(this,arguments);};}catch(e){}}
+function decyzja(d){ukryj();zapisz(d);stan=d;if(d==='tak')wlacz();else{var byl=zaladowany;if(byl)blokada();wycofaj();if(byl){try{location.reload();}catch(e){}}else dymek();}}
 if(!AKTYWNE)return;
 gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 D.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var z=t.closest('[data-zgoda]');if(z){decyzja(z.getAttribute('data-zgoda'));return;}

@@ -1348,6 +1348,7 @@ function gaKarta() {
 function gaKartaWidok(id) { try { if (id && typeof window.reduksGAKarta === 'function') window.reduksGAKarta(String(id)); } catch (er) {} }
 function gaFaq(id) { ga('faq_otwarte', { grupa: BANK_ID[id] ? faqSlug(BANK_ID[id].grupa) : '', id_pytania: id, karta_id: id }); gaKartaWidok(id); }
 const NZ_TEKST = false;
+const NZ_TEKST_GA = false;
 const NZ = { timer: 0, bylo: new Set(), ile: 0, MAX: 5, MS: 1500, seria: 0, zero: false };
 function nzCzysc(t) {
   return String(t == null ? '' : t)
@@ -1367,7 +1368,7 @@ function nzWyslij(q) {
   const t = NZ_TEKST ? nzCzysc(q) : '', k = NZ_TEKST ? 't|' + t.toLowerCase() : 's|' + NZ.seria;
   if (NZ.bylo.has(k) || NZ.ile >= NZ.MAX) return; NZ.bylo.add(k); NZ.ile++;
   const o = nzObszar();
-  ga('nie_znalazlem', { id_ekranu: 'faq_szukaj', obszar: o, tekst_szukany: t });
+  ga('nie_znalazlem', { id_ekranu: 'faq_szukaj', obszar: o, tekst_szukany: NZ_TEKST_GA ? nzCzysc(q).slice(0, 100) : t });
   nzZapis(o, t);
 }
 let nzStan = null;
@@ -3171,6 +3172,20 @@ function faqWypelnij(gr) {
   const w = gr && gr.querySelector(':scope > .faq-in[data-faq-pusta]'); if (!w) return;
   w.innerHTML = faqTresc(FAQ_GR[+gr.dataset.faqI], +gr.dataset.faqI); w.removeAttribute('data-faq-pusta');
 }
+const KARTA_Z_ADRESU = (() => { const id = ADRES.get('k') || '';
+  return /^[A-Z]{2,4}-\d{2,3}(-[A-Z0-9]{2,6})?$/.test(id) && BANK.some(k => k.id === id) ? id : ''; })();
+function faqOtworzZAdresu() {
+  if (!KARTA_Z_ADRESU) return false;
+  const gi = FAQ_GR.findIndex(G => G.pg.some(P => P.k.some(k => k.id === KARTA_Z_ADRESU))); if (gi < 0) return false;
+  const gr = document.querySelector('#faq-lista > .faq-gr[data-faq-i="' + gi + '"]'); if (!gr) return false;
+  faqWypelnij(gr); gr.open = true;
+  const kd = Array.from(gr.querySelectorAll('details.faq-k')).find(d => d.dataset.faqKarta === KARTA_Z_ADRESU); if (!kd) return false;
+  const pg = kd.closest('details.faq-pg'); if (pg) pg.open = true;
+  kd.open = true;
+  const sm = kd.querySelector(':scope > summary');
+  requestAnimationFrame(() => { kd.scrollIntoView({ block: 'start' }); if (sm) sm.focus({ preventScroll: true }); });
+  return true;
+}
 function faqWypelnijWszystko() { document.querySelectorAll('#faq-lista > .faq-gr').forEach(faqWypelnij); }
 function faqSzukaj(q) {
   const l = document.getElementById('faq-lista'), ile = document.getElementById('faq-ile'); if (!l) return 0;
@@ -3744,6 +3759,7 @@ window.addEventListener('load', () => postWys(false));
 window.addEventListener('message', (e) => { if (window.parent !== window && e.source === window.parent && e.data && e.data.reduksPoradnikPing) postWys(false); });
 faqRender();
 render();
+faqOtworzZAdresu();
 fpKopiaPokaz();
 }
 </script>
@@ -3811,7 +3827,14 @@ w.appendChild(p);w.appendChild(r);b.appendChild(w);
 if(RAMKA)D.body.insertBefore(b,D.body.firstChild);else{D.body.appendChild(b);dol=D.body.style.paddingBottom;D.body.style.paddingBottom=b.offsetHeight+'px';}}
 function dymek(){if(!D.body)return;styl();var t=D.createElement('div');t.className='zg-d'+(RAMKA?' zg-r':'');t.setAttribute('role','status');t.setAttribute('data-zgoda-dymek','');t.textContent=DYMEK;
 if(RAMKA)D.body.insertBefore(t,D.body.firstChild);else D.body.appendChild(t);setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},3000);}
-function decyzja(d){ukryj();zapisz(d);stan=d;if(d==='tak')wlacz();else{var byl=zaladowany;wycofaj();if(byl){try{location.reload();}catch(e){}}else dymek();}}
+function blokada(){var H=/^(https?:)?\/\/([^\/?#]*\.)?(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net)([\/:?#]|$)/i;
+function zly(u){try{return H.test(String(u&&typeof u==='object'&&'url' in u?u.url:u));}catch(e){return false;}}
+try{var sb=W.navigator.sendBeacon;if(sb)W.navigator.sendBeacon=function(u){return zly(u)?true:sb.apply(W.navigator,arguments);};}catch(e){}
+try{var f=W.fetch;if(f)W.fetch=function(u){return zly(u)?new Promise(function(){}):f.apply(W,arguments);};}catch(e){}
+try{var X=W.XMLHttpRequest.prototype,xo=X.open,xs=X.send;X.open=function(m,u){this.__zg=zly(u);return xo.apply(this,arguments);};X.send=function(){if(this.__zg)return;return xs.apply(this,arguments);};}catch(e){}
+[W.HTMLImageElement,W.HTMLScriptElement,W.HTMLIFrameElement].forEach(function(K){try{var d=Object.getOwnPropertyDescriptor(K.prototype,'src');Object.defineProperty(K.prototype,'src',{configurable:true,get:d.get,set:function(v){if(zly(v))return;d.set.call(this,v);}});}catch(e){}});
+try{var sa=W.Element.prototype.setAttribute;W.Element.prototype.setAttribute=function(n,v){if(/^src$/i.test(String(n))&&zly(v))return;return sa.apply(this,arguments);};}catch(e){}}
+function decyzja(d){ukryj();zapisz(d);stan=d;if(d==='tak')wlacz();else{var byl=zaladowany;if(byl)blokada();wycofaj();if(byl){try{location.reload();}catch(e){}}else dymek();}}
 if(!AKTYWNE)return;
 gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 D.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var z=t.closest('[data-zgoda]');if(z){decyzja(z.getAttribute('data-zgoda'));return;}
