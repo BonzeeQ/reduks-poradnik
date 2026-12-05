@@ -312,6 +312,13 @@ a.opt{text-decoration:none}
 .il .il-kom{color:var(--warn);font-weight:600}
 .uslugi .chk.staly{background:var(--ochs)}
 .uslugi .chk.staly input{opacity:1;cursor:default}
+
+.kons{border:1.5px solid var(--och)}
+.kons legend{font-weight:700;font-size:15px;color:var(--ochk)}
+.kons .kons-pyt{font-weight:600;font-size:14px;margin:10px 0 2px}
+.kons .kons-chipy{display:flex;flex-wrap:wrap;gap:4px 6px}
+.kons .kons-chipy .chk{border:1px solid var(--line);padding:2px 10px 2px 6px;margin:0}
+.fp-kp .err{margin:4px 0 0}
 .stopka{max-width:calc(var(--kol) + 2 * var(--s3));margin:0 auto;padding:0 var(--s3) var(--s4);font-size:12.5px;color:var(--mut);text-align:center}
 
 input[type=text],input[type=email],input[type=tel],input[type=number],input[type=search],select{min-height:44px}
@@ -1347,32 +1354,31 @@ function gaKarta() {
 }
 function gaKartaWidok(id) { try { if (id && typeof window.reduksGAKarta === 'function') window.reduksGAKarta(String(id)); } catch (er) {} }
 function gaFaq(id) { ga('faq_otwarte', { grupa: BANK_ID[id] ? faqSlug(BANK_ID[id].grupa) : '', id_pytania: id, karta_id: id }); gaKartaWidok(id); }
-const NZ_TEKST = false;
-const NZ_TEKST_GA = false;
 const NZ = { timer: 0, bylo: new Set(), ile: 0, MAX: 5, MS: 1500, seria: 0, zero: false };
 function nzCzysc(t) {
   return String(t == null ? '' : t)
     .replace(/[^\s@]+@[^\s@]+/g, ' ')
     .replace(/(?:\+|00)?\(?\d[\d\s().\/-]{5,}\d/g, m => (m.replace(/\D/g, '').length >= 6 ? ' ' : m))
     .replace(/\b\d{2}\s*-\s*\d{3}\b/g, ' ')
-    .replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100).trim();
+    .replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200).trim();
 }
 const nzObszar = () => (st.area || (tem ? tem.k : '') || grupa || '');
-function nzZapis(obszar, tekst, jawny) {
+const nzKarta = () => { try { const k = faqK || (pyt && pyt.k) || (st.area && st.karta) || (st.area && st.kartaWynik) || ''; return /^[A-Za-z0-9:_-]{1,60}$/.test(k) ? k : ''; } catch (er) { return ''; } };
+function nzZapis(obszar, tekst, karta) {
   try {
     const baza = konfigBaza(); if (!baza || typeof navigator === 'undefined' || typeof navigator.sendBeacon !== 'function') return false;
-    return navigator.sendBeacon(baza, JSON.stringify({ typ: 'nie_znalezione', v: 1, hp: '', region: loc.region || '', o: /^[a-z0-9_]{1,40}$/.test(obszar) ? obszar : '', tekst: NZ_TEKST ? nzCzysc(tekst) : '' }));
+    return navigator.sendBeacon(baza, JSON.stringify({ typ: 'nie_znalezione', v: 1, hp: '', region: loc.region || '', o: /^[a-z0-9_]{1,40}$/.test(obszar) ? obszar : '', tekst: nzCzysc(tekst), karta_id: karta || '' }));
   } catch (er) { return false; }
 }
 function nzWyslij(q) {
-  const t = NZ_TEKST ? nzCzysc(q) : '', k = NZ_TEKST ? 't|' + t.toLowerCase() : 's|' + NZ.seria;
+  const t = nzCzysc(q), k = t ? 't|' + t.toLowerCase() : 's|' + NZ.seria;
   if (NZ.bylo.has(k) || NZ.ile >= NZ.MAX) return; NZ.bylo.add(k); NZ.ile++;
-  const o = nzObszar();
-  ga('nie_znalazlem', { id_ekranu: 'faq_szukaj', obszar: o, tekst_szukany: NZ_TEKST_GA ? nzCzysc(q).slice(0, 100) : t });
-  nzZapis(o, t);
+  const o = nzObszar(), ka = nzKarta();
+  ga('nie_znalazlem', { id_ekranu: 'faq_szukaj', obszar: o, karta_id: ka });
+  nzZapis(o, '', ka);
 }
 let nzStan = null;
-function nzStart(q) { nzStan = { tekst: '', o: nzObszar(), opis: '', bez: false }; kontaktZeruj(); render(); }
+function nzStart(q) { nzStan = { tekst: '', o: nzObszar(), k: nzKarta(), opis: '', bez: false }; kontaktZeruj(); render(); }
 function nzZapytanie() { return zapytanieMail({ t: 'inwestor', o: 'nie_znalazlem', on: 'Brak odpowiedzi w poradniku', d: '', odp: kontekstOdp(false), oc: null, nw: [], ai: {} }); }
 function nzEkran() {
   const wstecz = '<button class="btn" type="button" data-act="nzback">Wstecz</button>';
@@ -1385,9 +1391,8 @@ function nzEkran() {
 function nzBez() {
   const p = document.getElementById('fp-opis'), opis = p ? String(p.value || '').trim() : '', e = document.getElementById('fp-err');
   if (!opis) { if (e) { e.hidden = false; e.textContent = 'Uzupełnij: krótki opis problemu.'; } if (p) p.focus({ preventScroll: true }); return; }
-  const t = nzCzysc(opis);
-  nzZapis(nzStan.o, t, true);
-  ga('nie_znalazlem_wyslane', { z_kontaktem: 'nie', obszar: nzStan.o, tekst_szukany: NZ_TEKST ? t : '' });
+  nzZapis(nzStan.o, opis, nzStan.k);
+  ga('nie_znalazlem_wyslane', { z_kontaktem: 'nie', obszar: nzStan.o, karta_id: nzStan.k });
   nzStan.bez = true; nzStan.tekst = opis.slice(0, 300); render();
 }
 function nzSzukaj(q, zero) {
@@ -1411,7 +1416,7 @@ function gaEkran() {
     }
     GA.widok = w;
     const tk = !st.area && tem && tem.krok === 'opisz' ? tem.k : '';
-    if (tk && tk !== GA.tem) { ga('nie_znalazlem', { id_ekranu: tk, obszar: tk }); ga('wynik_pokazany', { id_karty: tk, karta_id: tk, typ: 'napisz_do_nas' }); if (!NZ.bylo.has('tem|' + tk)) { NZ.bylo.add('tem|' + tk); nzZapis(tk, ''); } }
+    if (tk && tk !== GA.tem) { ga('nie_znalazlem', { id_ekranu: tk, obszar: tk }); ga('wynik_pokazany', { id_karty: tk, karta_id: tk, typ: 'napisz_do_nas' }); if (!NZ.bylo.has('tem|' + tk)) { NZ.bylo.add('tem|' + tk); nzZapis(tk, '', ''); } }
     GA.tem = tk;
     const pk = pyt && pyt.k ? pyt.k : '';
     if (pk && pk !== GA.pytK) gaFaq(pk);
@@ -2558,12 +2563,12 @@ const kontaktMailem = () => typeof POLITYKA_URL === 'string' && !formularzDostep
 let zgodaA3 = { tak: false, czas: null };
 let telMail = '';
 const telOczysc = v => String(v == null ? '' : v).replace(/[^0-9+()\- ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
-function kontaktZeruj() { zgodaA3 = { tak: false, czas: null }; telMail = ''; if (typeof uslugi !== 'undefined') uslugi.clear(); IL = { t: '', jm: '', kl: '' }; }
+function kontaktZeruj() { zgodaA3 = { tak: false, czas: null }; telMail = ''; if (typeof uslugi !== 'undefined') uslugi.clear(); IL = { t: '', jm: '', kl: '' }; kons = { forma: '', pory: [], dni: [], bezMat: false }; }
 let IL = { t: '', jm: '', kl: '' };
 const IL_RE = /^\d{1,6}(?:[.,]\d{1,2})?$/;
 const IL_JM = ['m2', 'mb', 'szt'];
 const IL_NAZWA = { m2: 'Powierzchnia', mb: 'Długość', szt: 'Liczba sztuk' };
-const IL_KOM = 'Wpisz ilość większą od zera — bez niej nie policzymy materiału i nie wyślemy zapytania.';
+const IL_KOM = 'Wpisz samą liczbę większą od zera, np. 12,5 — albo zostaw pole puste. Zapytanie wyślesz i bez tego.';
 const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const ilLiczba = t => { const x = String(t == null ? '' : t).trim().replace(/\s+/g, ''); if (!IL_RE.test(x)) return null; const v = Number(x.replace(',', '.')); return v > 0 && v <= 100000 ? v : null; };
 const ilPl = v => String(v).replace('.', ',');
@@ -2578,7 +2583,7 @@ function miaraKlucz() {
 }
 function ilMiara() {
   const kl = miaraKlucz(), m = MIARY.miary[kl] || {}, wybor = m.jednostka === 'wybor' ? (Array.isArray(m.wybor) ? m.wybor : IL_JM).filter(j => IL_JM.includes(j)) : [];
-  return { kl: kl, et: String(m.etykieta || ''), pod: String(m.podpowiedz || ''), jm: IL_JM.includes(m.jednostka) ? m.jednostka : '', wybor: KONFIG_Z_ADRESU && wybor.length ? ['m2'] : wybor };
+  return { kl: kl, et: String(m.etykieta || '').replace(/\s*\*\s*$/, ''), pod: String(m.podpowiedz || ''), jm: IL_JM.includes(m.jednostka) ? m.jednostka : '', wybor: KONFIG_Z_ADRESU && wybor.length ? ['m2'] : wybor };
 }
 function ilZeSciezki() {
   const c = [st.wapno && st.wapno.m2, !faqK && typeof st.ans.m2 === 'number' ? st.ans.m2 : null, KONFIG_Z_ADRESU ? KONFIG_Z_ADRESU.m2 : null, !faqK && ROZ_Z_ADRESU && rozObszarPasuje() ? ROZ_Z_ADRESU.m2 : null];
@@ -2591,21 +2596,20 @@ function ilStan() {
   if (m.jm) IL.jm = m.jm; else if (!m.wybor.includes(IL.jm)) IL.jm = m.wybor[0] || 'm2';
   return m;
 }
-const ilWymagane = () => !nzStan && !(st.area === 'hurt' && !faqK);
-function ilBiezaca() { if (!ilWymagane()) return null; ilStan(); const v = ilLiczba(IL.t); return v === null ? null : { v: v, jm: IL_JM.includes(IL.jm) ? IL.jm : 'm2', mk: IL.kl }; }
+const ilPole = () => !(st.area === 'hurt' && !faqK);
+function ilBiezaca() { if (!ilPole()) return null; ilStan(); const v = ilLiczba(IL.t); return v === null ? null : { v: v, jm: IL_JM.includes(IL.jm) ? IL.jm : 'm2', mk: IL.kl }; }
+const ilOk = () => !String(IL.t || '').trim() || ilLiczba(IL.t) !== null;
 function ilBlok() {
-  if (!ilWymagane()) return '';
-  const m = ilStan(), ok = ilLiczba(IL.t) !== null;
+  if (!ilPole()) return '';
+  const m = ilStan(), ok = ilOk();
   const jm = m.jm ? `<span class="il-jm" data-il-jm="${m.jm}">${esc(MIARY.jednostki[m.jm])}</span>`
     : `<select id="fp-il-jm" aria-label="Jednostka" data-il-jm-wybor>${m.wybor.map(j => `<option value="${j}"${IL.jm === j ? ' selected' : ''}>${esc(MIARY.jednostki[j])}</option>`).join('')}</select>`;
-  return `<fieldset class="il" data-il data-il-miara="${esc(m.kl)}"><legend>Do obliczeń</legend>
-      <label class="il-et" for="fp-il">${esc(m.et)}</label><div class="il-wiersz"><input type="text" id="fp-il" name="ilosc" inputmode="decimal" autocomplete="off" maxlength="9" value="${esc(IL.t)}" aria-describedby="${m.pod ? 'fp-il-pod ' : ''}fp-il-kom" required>${jm}</div>
+  return `<fieldset class="il" data-il data-il-miara="${esc(m.kl)}"><legend>Do obliczeń (opcjonalnie)</legend>
+      <label class="il-et" for="fp-il">${esc(m.et)}</label><div class="il-wiersz"><input type="text" id="fp-il" name="ilosc" inputmode="decimal" autocomplete="off" maxlength="9" value="${esc(IL.t)}" aria-describedby="${m.pod ? 'fp-il-pod ' : ''}fp-il-kom">${jm}</div>
       ${m.pod ? `<p class="note" id="fp-il-pod" style="margin:4px 0 0">${esc(m.pod)}</p>` : ''}<p class="note il-kom${IL.proba ? ' blad' : ''}" id="fp-il-kom" role="status" style="margin:4px 0 0"${ok ? ' hidden' : ''}>${esc(IL_KOM)}</p></fieldset>`;
 }
 function ilPrzycisk() {
-  const b = document.getElementById('fp-wyslij'), k = document.getElementById('fp-il-kom'), ok = !ilWymagane() || ilBiezaca() !== null;
-  if (k) { k.hidden = ok; k.classList.toggle('blad', !!IL.proba); }
-  if (b && !FP_W_TOKU) { b.disabled = !ok; if (ok) b.removeAttribute('aria-describedby'); else b.setAttribute('aria-describedby', 'fp-il-kom'); }
+  const k = document.getElementById('fp-il-kom'); if (k) { k.hidden = ilOk(); k.classList.toggle('blad', !!IL.proba); }
 }
 function ilZmiana() {
   const p = document.getElementById('fp-il'), j = document.getElementById('fp-il-jm');
@@ -2653,6 +2657,7 @@ function zapytanieMail(z) {
   if (kf) obiekt.g = kf.grubosc;
   if (z.q) obiekt.q = z.q;
   const us = z.t === 'b2b' ? [] : uslugiWybrane();
+  const kt = z.t === 'b2b' ? '' : konsTekst();
   if (us.length) obiekt.us = us.map(u => u[0]).join(',');
   const d = zapD(z, kp);
   const zg = { tak: !!zgodaA3.tak, data: dataZgody(zgodaA3.tak && zgodaA3.czas ? zgodaA3.czas : new Date()) };
@@ -2671,7 +2676,7 @@ function zapytanieMail(z) {
     L.push('Czego nie wiemy: ' + ((z.nw || []).length ? z.nw.join('; ') : '—')); L.push('');
     L.push('== KONTAKT =='); L.push('Imię:'); L.push('Telefon:' + (telMail ? ' ' + telMail : ''));
     if (us.length) L.push('Interesuje mnie: ' + us.map(u => u[1]).join(', '));
-    L.push('Uwagi / zdjęcia w załączniku:');
+    L.push('Uwagi / zdjęcia w załączniku:' + (kt ? ' ' + kt : ''));
     L.push('Zgoda marketingowa: ' + (zg.tak ? 'TAK' : 'NIE')); L.push('Data zgody: ' + zg.data); L.push('Wersja klauzuli: ' + TEM_MAIL.A3_WERSJA);
     return L.join('\n');
   };
@@ -2685,7 +2690,8 @@ function zapytanieMail(z) {
   const linie = [naglWid].concat(z.odp.map(x => x[1] + ': ' + x[2]));
   if (ilLinia) linie.push(ilLinia);
   if (us.length) linie.push('Interesuje mnie: ' + us.map(u => u[1]).join(', '));
-  const ctx = z.odp.filter(x => ['konfig', 'sprawa', 'rozwiazanie'].includes(x[0])).map(x => x[1] + ': ' + x[2]);
+  if (kt) linie.push(kt);
+  const ctx = z.odp.filter(x => ['konfig', 'sprawa', 'rozwiazanie'].includes(x[0])).map(x => x[1] + ': ' + x[2]).concat(kt ? [kt] : []);
   return { temat: temat, tresc: tresc, pelna: pelna, href: href(tresc), hrefNr: nr => href(trescNr(nr)), trescNr: trescNr, gmailNr: gmailNr, pelnaNr: pelnaNr, linie: linie, ctx: ctx, obiekt: obiekt, d: d };
 }
 function temZapytanie() { const T = TEMATY[tem.k], ai = { temat: Object.keys(TEMATY).indexOf(tem.k) }; if (tem.aspekt && ASPEKTY.indexOf(tem.aspekt) >= 0) ai.aspekt = ASPEKTY.indexOf(tem.aspekt);
@@ -2724,7 +2730,7 @@ function mailBlok(z, opis, przycisk) {
         <p class="note" data-tem-a2>${esc(TEM_MAIL.A2)}${polLink()}.</p>
         <label class="f" data-tem-tel style="margin-top:12px">Telefon (opcjonalnie)<input type="tel" id="tem-tel" inputmode="tel" autocomplete="tel" maxlength="20" value="${esc(telMail)}"></label>
         <p class="note" style="margin:4px 0 0">Numer dopiszemy do treści wiadomości — strona go nie zapisuje.</p>
-        ${wapnoPole()}${uslugiBlok(z.obiekt && z.obiekt.t === 'b2b')}
+        ${wapnoPole()}${z.obiekt && z.obiekt.t === 'b2b' ? '' : uslWrap(false)}
         <label class="chk" style="margin-top:12px"><input type="checkbox" id="tem-zgoda"${zgodaA3.tak ? ' checked' : ''}> ${esc(TEM_MAIL.A3)}</label>
         <div class="nav"><a class="btn go" id="tem-mail" data-mail-ref target="_top" href="${esc(z.href)}">${przycisk}</a><button class="btn" type="button" data-act="temkopiuj">Kopiuj treść zapytania</button></div>
         <p class="note" id="tem-stan" aria-live="polite"></p><textarea id="tem-tresc" class="tem-tresc" readonly hidden aria-label="Treść zapytania"></textarea></div>`;
@@ -2780,18 +2786,27 @@ function fpCzasy() {
 function fpZapiszCzas() { try { window.localStorage.setItem(FP.LIMIT_KLUCZ, JSON.stringify(fpCzasy().concat([Date.now()]).slice(-FP.MAX))); } catch (er) {} }
 const fpLinie = z => z.linie.map(l => `<li>${esc(l)}</li>`).join('');
 const FP_KP = { KOM: 'Kod pocztowy jest potrzebny do wyceny transportu.', BRAK: 'Nie znam kodu / adres za granicą', OPIS_BRAK: 'Kod pocztowy: nie znam / adres za granicą',
-  ZDJ: 'Zdjęcia pomagają: po wysłaniu możesz je dosłać mailem. Przykład: zdjęcie z przyłożoną linijką lub miarką = szybsza wycena.' };
+  ZDJ: 'Zdjęcia pomagają: po wysłaniu możesz je dosłać mailem. Przykład: zdjęcie z przyłożoną linijką lub miarką = szybsza wycena.',
+  ZLY: 'Wpisz kod w formacie 00-000, np. 59-800 — albo zaznacz „Nie znam kodu / adres za granicą”.', OPIS_ZLY: 'Kod pocztowy wpisany niepoprawnie: ' };
 const fpKpNorm = t => { const v = String(t == null ? '' : t).trim(); return /^\d{5}$/.test(v) ? v.slice(0, 2) + '-' + v.slice(2) : v; };
+function fpKpSprawdz(pokaz) {
+  const p = document.getElementById('fp-kp'), b = document.getElementById('fp-kp-blad'), br = document.getElementById('fp-kp-brak'); if (!p || !b) return true;
+  if (pokaz && /^\d{5}$/.test(String(p.value).trim())) p.value = fpKpNorm(p.value);
+  const v = fpKpNorm(p.value), dobry = (br && br.checked) || /^\d{2}-\d{3}$/.test(v), pusty = !String(p.value).trim();
+  if (dobry || (!pokaz && !b.hidden && pusty)) { b.hidden = true; p.removeAttribute('aria-invalid'); p.removeAttribute('aria-errormessage'); }
+  else if (pokaz) { b.hidden = false; p.setAttribute('aria-invalid', 'true'); p.setAttribute('aria-errormessage', 'fp-kp-blad'); }
+  return dobry;
+}
 function fpKpBlok() {
   const k = /^\d{2}-\d{3}$/.test(String(loc.kod || '')) ? String(loc.kod) : '';
-  return `<div class="full fp-kp" data-fp-kp><label class="f" style="max-width:220px">Kod pocztowy<input type="text" id="fp-kp" name="kod" inputmode="numeric" placeholder="00-000" maxlength="6" autocomplete="postal-code" value="${esc(k)}" aria-describedby="fp-kp-kom" required></label>
-    <p class="note" id="fp-kp-kom" style="margin:4px 0 0">${esc(FP_KP.KOM)}</p><label class="chk"><input type="checkbox" id="fp-kp-brak" data-fp-kp-brak> <span>${esc(FP_KP.BRAK)}</span></label></div>`;
+  return `<div class="full fp-kp" data-fp-kp><label class="f" style="max-width:220px">Kod pocztowy<input type="text" id="fp-kp" name="kod" inputmode="numeric" placeholder="00-000" maxlength="6" autocomplete="postal-code" value="${esc(k)}" aria-describedby="fp-kp-kom"></label>
+    <p class="note" id="fp-kp-kom" style="margin:4px 0 0">${esc(FP_KP.KOM)}</p><p class="err" id="fp-kp-blad" role="alert" data-fp-kp-blad hidden>${esc(FP_KP.ZLY)}</p><label class="chk"><input type="checkbox" id="fp-kp-brak" data-fp-kp-brak> <span>${esc(FP_KP.BRAK)}</span></label></div>`;
 }
 function fpBlok(z, wstecz) {
   if (fpLista) return fplBlok(wstecz);
   return `<form id="fp-form" class="fp" novalidate data-fp>
     <div class="box full fp-opis" data-fp-opis><p style="margin:0"><b>Twoje zapytanie</b></p><ul id="fp-linie">${fpLinie(z)}</ul></div>
-    ${nzStan ? '' : `<div class="full">${ilBlok()}${uslugiBlok(false)}</div>`}
+    ${nzStan ? `<div class="full">${ilBlok()}</div>` : uslWrap(true)}
     <label class="f">Imię<input type="text" id="fp-imie" name="imie" autocomplete="given-name" maxlength="80" required></label>
     <label class="f">E-mail<input type="email" id="fp-mail" name="email" autocomplete="email" maxlength="120" required></label>
     <label class="f">Telefon (opcjonalnie)<input type="tel" id="fp-tel" name="tel" inputmode="tel" autocomplete="tel" maxlength="30"></label>
@@ -2802,7 +2817,7 @@ function fpBlok(z, wstecz) {
     <p class="note full" style="margin:0" data-tem-a2>${esc(TEM_MAIL.A2)}${polLink()}.</p>
     <div class="fp-hp" aria-hidden="true"><input type="text" id="fp-hp" name="kontrola_p9z" tabindex="-1" autocomplete="off"></div>
     <p class="note full fp-czekaj" data-fp-czekaj>Po kliknięciu „Wyślij” poczekaj do minuty — przygotowujemy Twoje zgłoszenie.</p>
-    <div class="nav full">${wstecz || ''}<button class="btn go" type="submit" id="fp-wyslij"${ilWymagane() && ilBiezaca() === null ? ' disabled aria-describedby="fp-il-kom"' : ''}>Wyślij zapytanie</button><div class="fp-wys" id="fp-wys" role="status" aria-live="polite" hidden><span id="fp-wys-t">${FP_WYS.wysylamy}</span><span class="fp-pasek" aria-hidden="true"><span></span></span></div></div>
+    <div class="nav full">${wstecz || ''}<button class="btn go" type="submit" id="fp-wyslij">Wyślij zapytanie</button><div class="fp-wys" id="fp-wys" role="status" aria-live="polite" hidden><span id="fp-wys-t">${FP_WYS.wysylamy}</span><span class="fp-pasek" aria-hidden="true"><span></span></span></div></div>
     <p class="err full" id="fp-err" role="alert" hidden></p>
     <div class="full box fp-zapas" id="fp-zapas" data-fp-zapas hidden><p style="margin:0">Możesz też wysłać zapytanie z własnej poczty na adres <b id="fp-adres">${esc(TEM_MAIL.ADRES)}</b> — treść jest już przygotowana.</p>
       <div class="nav"><button class="btn" type="button" data-act="fpkopadres">Kopiuj adres</button><button class="btn" type="button" data-act="fpkoptresc">Kopiuj treść zgłoszenia</button></div>
@@ -2860,9 +2875,11 @@ function fpStatus(id) {
     .then(r => r.o ? r.o : (r.blad && typeof fetch === 'function' ? fpStatusFetch(baza, id) : null))
     .then(o => (o && o.ok === true && FP.ZP.test(String(o.zp || '')) ? o : null), () => null);
 }
+const FP_TEST = /@([a-z0-9-]+\.)*(reduks\.pl|jgbe\.pl)$/i;
+let fpTest = false;
 function fpSukces(kod, zp) {
-  if (!fpWynik && nzStan) ga('nie_znalazlem_wyslane', { z_kontaktem: 'tak', obszar: nzStan.o, tekst_szukany: NZ_TEKST ? nzCzysc(nzStan.opis) : '' });
-  if (!fpWynik) ga('formularz_wyslany', { wynik: 'ok', karta_id: gaKarta(), region: loc.region || '' });
+  if (!fpWynik && !fpTest && nzStan) ga('nie_znalazlem_wyslane', { z_kontaktem: 'tak', obszar: nzStan.o, karta_id: nzStan.k });
+  if (!fpWynik && !fpTest) ga('formularz_wyslany', { wynik: 'ok', karta_id: gaKarta(), region: loc.region || '' });
   FP_W_TOKU = false; fpKopiaCzysc(); fpKopiaUkryj();
   fpWynik = { kod: FP.KOD.test(String(kod || '')) ? String(kod) : '', zp: FP.ZP.test(String(zp || '')) ? String(zp) : '' };
   fpProba = { id: '', odcisk: '' }; render();
@@ -2902,15 +2919,16 @@ function fpWyslij() {
   if (nzStan && !f.opis.trim()) brak.unshift('krótki opis problemu');
   if (nzStan) nzStan.opis = f.opis;
   if (!f.zgoda) brak.push(FP_POLA.zgoda);
-  if (ilWymagane() && ilBiezaca() === null) brak.push(FP_POLA.ilosc);
   const kpPole = g('fp-kp'), kpBrak = !!(g('fp-kp-brak') && g('fp-kp-brak').checked), kp = fpKpNorm(kpPole ? kpPole.value : '');
-  if (kpPole && !kpBrak && !/^\d{2}-\d{3}$/.test(kp)) brak.push(FP_POLA.kp);
+  const kpDobry = !kpBrak && /^\d{2}-\d{3}$/.test(kp), kpZly = kpPole && !kpBrak && !kpDobry && kp ? kp.replace(/[^0-9 -]/g, '').slice(0, 6) : '';
+  if (kpZly) fpKpSprawdz(true);
   if (brak.length) { fpBlad('Uzupełnij: ' + brak.join(', ') + '.'); return; }
+  fpTest = FP_TEST.test(f.email);
   const z = aktualneZapytanie();
-  const d = kpPole ? Object.assign({}, z.d, { kp: kpBrak ? null : kp }) : z.d;
+  const d = kpPole ? Object.assign({}, z.d, { kp: kpDobry ? kp : null }) : z.d;
   const dane = { typ: 'zapytanie_p', v: 1, hp: w(g('fp-hp') ? g('fp-hp').value : ''), imie: f.imie, email: f.email, zgoda: true, d: d };
   if (f.tel) dane.tel = f.tel;
-  const ctx = (z.ctx || []).concat(kpPole && kpBrak ? [FP_KP.OPIS_BRAK] : []).join(' · '), op = f.opis.trim() ? (ctx ? f.opis.slice(0, 1990 - ctx.length) + '\n' + ctx : f.opis) : ctx;
+  const ctx = (z.ctx || []).concat(kpPole && kpBrak ? [FP_KP.OPIS_BRAK] : [], kpZly ? [FP_KP.OPIS_ZLY + kpZly] : []).join(' · '), op = f.opis.trim() ? (ctx ? f.opis.slice(0, 1990 - ctx.length) + '\n' + ctx : f.opis) : ctx;
   if (op) dane.opis = op.slice(0, 2000);
   const odcisk = JSON.stringify(dane), nowe = !fpProba.id || fpProba.odcisk !== odcisk;
   if (nowe && fpCzasy().length >= FP.MAX) { fpBlad(FP_KOM.limit, true); return; }
@@ -3343,20 +3361,63 @@ function wapnoBox() {
   return `<div class="kwal" data-wapno-box style="margin-top:12px"><button class="btn go" type="button" data-wapno>Wycena tynku wapiennego</button>
       <p class="note" style="margin:8px 0 0">Przygotujemy wycenę materiału na tynk wapienny — cenę podamy po rozmowie. Powierzchnię możesz podać w następnym kroku.</p></div>`;
 }
-const USLUGA_STALA = 'mat';
 const USLUGI = [['mat', 'Pełna analiza + obliczenie materiałów'], ['ogl', 'oględziny przed zakupem domu'], ['aud', 'audyt / ekspertyza stanu technicznego'], ['skan', 'skan 3D budynku'], ['kons', 'konsultacja (online / telefon)']];
 const uslugi = new Set();
-const uslugiWybrane = () => USLUGI.filter(u => u[0] === USLUGA_STALA || uslugi.has(u[0]));
+const uslugiWybrane = () => { const s = uslugaStala(); return USLUGI.filter(u => u[0] === s || uslugi.has(u[0]) || (u[0] === 'mat' && s === '' && !kons.bezMat)); };
+const KONS = { TYTUL: 'Konsultacja ze specjalistą REDUKS', CENA: 'Cenę konsultacji podamy w odpowiedzi.',
+  WSTEP: 'Specjalista REDUKS omówi z Tobą sprawę i doradzi kolejne kroki. Termin potwierdzimy w odpowiedzi.',
+  FORMA: 'Forma konsultacji', TERMIN: 'Kiedy Ci pasuje? (opcjonalnie)',
+  FORMY: [['tel', 'rozmowa telefoniczna'], ['wiz', 'wizyta na miejscu']],
+  PORY: [['rano', 'rano'], ['pop', 'po południu'], ['wiecz', 'wieczorem']],
+  DNI: [['pn', 'pon', 'poniedziałek'], ['wt', 'wt', 'wtorek'], ['sr', 'śr', 'środa'], ['cz', 'czw', 'czwartek'], ['pt', 'pt', 'piątek'], ['sb', 'sob', 'sobota']],
+  MAT: 'Chcę też wycenę materiału',
+  LEAD: 'Wyślij zgłoszenie — odpowiemy w ciągu 2 dni roboczych i zaproponujemy termin konsultacji.' };
+let kons = { forma: '', pory: [], dni: [], bezMat: false };
+function sciezkaBezWyceny() {
+  if (!st.area || st.temat || faqK || nzStan || st.area === 'hurt' || st.area === 'tynk' || st.wapno) return false;
+  if (st.karta && BANK_ID[st.karta] && BANK_ID[st.karta].mat === 1) return false;
+  return !kwalifikacjaPlyt();
+}
+function konsTryb() { return !nzStan && !(st.area === 'hurt' && !faqK) && (uslugi.has('aud') || uslugi.has('kons') || sciezkaBezWyceny()); }
+function uslugaStala() { return konsTryb() && sciezkaBezWyceny() ? 'kons' : ''; }
+function konsTekst() {
+  if (!konsTryb()) return '';
+  const f = KONS.FORMY.find(x => x[0] === kons.forma), p = KONS.PORY.filter(x => kons.pory.includes(x[0])).map(x => x[1]), d = KONS.DNI.filter(x => kons.dni.includes(x[0])).map(x => x[2]);
+  const cz = [];
+  if (f) cz.push('forma: ' + f[1]);
+  if (p.length || d.length) cz.push('preferowany termin: ' + [p.join(', '), d.join(', ')].filter(Boolean).join('; '));
+  return cz.length ? 'Konsultacja — ' + cz.join('; ') : '';
+}
+function konsBlok() {
+  if (!konsTryb()) return '';
+  const chk = (atr, x, wyb) => `<label class="chk"><input type="checkbox" data-${atr}="${x[0]}"${wyb.includes(x[0]) ? ' checked' : ''}> <span>${esc(x[1])}</span></label>`;
+  return `<fieldset class="uslugi kons" data-kons><legend>${esc(KONS.TYTUL)}</legend><p class="note" style="margin:0">${esc(KONS.WSTEP)}</p>
+      <p class="kons-pyt" id="kons-forma-t">${esc(KONS.FORMA)}</p><div class="kons-chipy" role="radiogroup" aria-labelledby="kons-forma-t">${KONS.FORMY.map(x => `<label class="chk"><input type="radio" name="kons-forma" data-kons-forma="${x[0]}"${kons.forma === x[0] ? ' checked' : ''}> <span>${esc(x[1])}</span></label>`).join('')}</div>
+      <p class="kons-pyt" id="kons-termin-t">${esc(KONS.TERMIN)}</p><div class="kons-chipy" role="group" aria-labelledby="kons-termin-t" data-kons-pory>${KONS.PORY.map(x => chk('kons-pora', x, kons.pory)).join('')}</div>
+      <div class="kons-chipy" role="group" aria-label="Dni tygodnia" data-kons-dni style="margin-top:4px">${KONS.DNI.map(x => chk('kons-dzien', x, kons.dni)).join('')}</div>
+      <p class="note" data-kons-cena style="margin:8px 0 0">${esc(KONS.CENA)}</p></fieldset>`;
+}
+const uslWrap = il => `<div class="full" data-usl-wrap${il ? ' data-usl-il' : ''}>${il ? ilBlok() : ''}${uslugiBlok(false)}${konsBlok()}</div>`;
+const kontaktLead = mail => (konsTryb() ? KONS.LEAD : mail ? 'Wyślij nam zapytanie z własnej poczty — odpowiemy w ciągu 2 dni roboczych z ceną dla Ciebie albo propozycją terminu oględzin.' : 'Wyślij zapytanie — odpowiemy w ciągu 2 dni roboczych z ceną dla Ciebie albo propozycją terminu oględzin.');
+function konsOdswiez(fokus) {
+  const w = document.querySelector('[data-usl-wrap]'); if (!w) return;
+  const il = w.hasAttribute('data-usl-il');
+  w.innerHTML = (il ? ilBlok() : '') + uslugiBlok(false) + konsBlok();
+  const l = document.getElementById('kontakt-lead'); if (l) l.textContent = kontaktLead(l.hasAttribute('data-mail'));
+  if (fokus) { const f = w.querySelector(`[data-usluga="${fokus}"]`); if (f) try { f.focus({ preventScroll: true }); } catch (er) {} }
+  ilPrzycisk();
+}
 function audytPolecany() {
   if (faqK || !st.area || st.temat || st.area === 'hurt') return false;
   const o = ocenaAudytuDane(); return !!o && o.poziom >= 1;
 }
 function uslugiBlok(hurt) {
   if (hurt) return '';
-  const pol = audytPolecany();
+  const pol = audytPolecany(), stala = uslugaStala(), kt = konsTryb(), wyb = uslugiWybrane().map(x => x[0]);
   return `<fieldset class="uslugi" data-uslugi><legend>Co chcesz otrzymać:</legend>${USLUGI.map(u => { const p = pol && u[0] === 'aud';
-      if (u[0] === USLUGA_STALA) return `<label class="chk staly" data-usluga-stala><input type="checkbox" data-usluga="${u[0]}" checked aria-disabled="true" aria-describedby="usl-stala"> <span>${esc(u[1])} <span class="note" id="usl-stala" style="margin:0;display:inline">— zawsze dołączone — tak przygotowujemy odpowiedź</span></span></label>`;
-      return `<label class="chk${p ? ' polecane' : ''}"${p ? ' data-polecane' : ''}><input type="checkbox" data-usluga="${u[0]}"${uslugi.has(u[0]) ? ' checked' : ''}> <span>${esc(u[1])}${p ? ' <span class="note" style="margin:0;display:inline">— zalecane przy Twoich odpowiedziach</span>' : ''}</span></label>`; }).join('')}
+      if (kt && u[0] === 'mat') u = ['mat', KONS.MAT];
+      if (u[0] === stala) return `<label class="chk staly" data-usluga-stala><input type="checkbox" data-usluga="${u[0]}" checked aria-disabled="true" aria-describedby="usl-stala"> <span>${esc(u[1])} <span class="note" id="usl-stala" style="margin:0;display:inline">— tego dotyczy Twoje zgłoszenie</span></span></label>`;
+      return `<label class="chk${p ? ' polecane' : ''}"${p ? ' data-polecane' : ''}><input type="checkbox" data-usluga="${u[0]}"${wyb.includes(u[0]) ? ' checked' : ''}> <span>${esc(u[1])}${p ? ' <span class="note" style="margin:0;display:inline">— zalecane przy Twoich odpowiedziach</span>' : ''}</span></label>`; }).join('')}
       <p class="note" style="margin:4px 0 0">Możesz zaznaczyć kilka. Cenę podamy po rozmowie.</p></fieldset>`;
 }
 function wapnoPole() {
@@ -3536,13 +3597,13 @@ function renderWidok() {
     return;
   }
   if (formularzDostepny() && st.area !== 'hurt') {
-    v.innerHTML = `<h2>Jak się z Tobą skontaktować?</h2><p class="lead">Wyślij zapytanie — odpowiemy w ciągu 2 dni roboczych z ceną dla Ciebie albo propozycją terminu oględzin.</p>
+    v.innerHTML = `<h2>Jak się z Tobą skontaktować?</h2><p class="lead" id="kontakt-lead">${esc(kontaktLead(false))}</p>
       ${fpBlok(aktualneZapytanie(), '<button class="btn" type="button" data-act="back">Wstecz</button>')}`;
     return;
   }
   if (kontaktMailem() || (formularzDostepny() && st.area === 'hurt')) {
     const hurt = st.area === 'hurt';
-    v.innerHTML = `<h2>Jak się z Tobą skontaktować?</h2><p class="lead">${hurt ? 'Współpracę B2B wyceniamy indywidualnie. Napisz do nas — przygotujemy ofertę dla Twojej firmy.' : 'Wyślij nam zapytanie z własnej poczty — odpowiemy w ciągu 2 dni roboczych z ceną dla Ciebie albo propozycją terminu oględzin.'}</p>
+    v.innerHTML = `<h2>Jak się z Tobą skontaktować?</h2><p class="lead"${hurt ? '' : ' id="kontakt-lead" data-mail'}>${hurt ? 'Współpracę B2B wyceniamy indywidualnie. Napisz do nas — przygotujemy ofertę dla Twojej firmy.' : esc(kontaktLead(true))}</p>
       ${mailBlok(obszarZapytanie(), hurt ? 'Wyślij nam zapytanie z poczty firmowej — listę pozycji możesz dopisać w wiadomości.' : 'Twoje odpowiedzi są już w treści wiadomości.', 'Napisz e-mail z zapytaniem')}
       <div class="nav"><button class="btn" type="button" data-act="back">Wstecz</button></div>`;
     return;
@@ -3558,14 +3619,23 @@ function poKodzie() {
 document.addEventListener('input', e => { if (e.target && e.target.id === 'tem-tel') mailTelefon(e.target.value);
   if (e.target && (e.target.id === 'fp-il' || e.target.id === 'fp-il-jm')) ilZmiana();
   if (e.target && e.target.id === 'faq-szukaj') faqSzukaj(e.target.value);
+  if (e.target && e.target.id === 'fp-kp') fpKpSprawdz(false);
   if (e.target && e.target.id === 'wap-m2' && st.wapno) { const v = parseFloat(String(e.target.value).replace(',', '.')); st.wapno.m2 = v >= 1 && v <= 10000 ? Math.round(v * 2) / 2 : null; mailOdswiez(); } });
 document.addEventListener('change', e => { if (e.target && e.target.id === 'tem-zgoda') { mailZgoda(e.target.checked); return; }
-  if (e.target && e.target.dataset && e.target.dataset.usluga === USLUGA_STALA) { e.target.checked = true; return; }
-  if (e.target && e.target.dataset && e.target.dataset.usluga) { const u = e.target.dataset.usluga; if (e.target.checked) uslugi.add(u); else uslugi.delete(u);
+  if (e.target && e.target.dataset && e.target.dataset.usluga && e.target.dataset.usluga === uslugaStala()) { e.target.checked = true; return; }
+  if (e.target && e.target.dataset && e.target.dataset.usluga) { const u = e.target.dataset.usluga, przed = konsTryb(); if (e.target.checked) uslugi.add(u); else uslugi.delete(u);
     if (e.target.checked && ['ogl', 'aud'].includes(u)) { const kk = faqK || (st.area && st.karta) || (st.area && st.kartaWynik) || ''; if (kk) lejekFaq('przycisk', kk, 'oglednie'); }
+    if (u === 'mat') kons.bezMat = !e.target.checked;
+    const po = konsTryb();
+    if (przed !== po || (po && u === 'mat')) konsOdswiez(u);
     mailOdswiez(); return; }
+  if (e.target && e.target.dataset && e.target.dataset.konsForma) { kons.forma = e.target.checked ? e.target.dataset.konsForma : kons.forma; mailOdswiez(); return; }
+  if (e.target && e.target.dataset && (e.target.dataset.konsPora || e.target.dataset.konsDzien)) { const k = e.target.dataset.konsPora ? 'pory' : 'dni', v = e.target.dataset.konsPora || e.target.dataset.konsDzien;
+    kons[k] = kons[k].filter(x => x !== v).concat(e.target.checked ? [v] : []); mailOdswiez(); return; }
   if (e.target && (e.target.id === 'fp-il' || e.target.id === 'fp-il-jm')) { ilZmiana(); return; }
   if (e.target && (e.target.id === 'wap-m2' || e.target.id === 'faq-szukaj')) return;
+  if (e.target && e.target.id === 'fp-kp') { fpKpSprawdz(!!String(e.target.value).trim()); return; }
+  if (e.target && e.target.id === 'fp-kp-brak') { fpKpSprawdz(false); return; }
   if (e.target && e.target.id === 'tem-tel') { mailTelefon(e.target.value); return; }
   const c = e.target.closest('[data-chk]'); if (c) st.ans[c.dataset.chk] = c.checked;
   const n = e.target.closest('[data-num]'); if (n) { const v = parseFloat(String(n.value).replace(',', '.'));
@@ -3597,7 +3667,7 @@ if (!AKORD_NATYWNY && typeof MutationObserver === 'function') new MutationObserv
     if (!n || byl.has(n)) continue; byl.add(n); akordZamknij(d); }
 }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
 document.addEventListener('click', e => {
-  if (e.target && e.target.dataset && e.target.dataset.usluga === USLUGA_STALA) { e.target.checked = true; return; }
+  if (e.target && e.target.dataset && e.target.dataset.usluga && e.target.dataset.usluga === uslugaStala()) { e.target.checked = true; return; }
   const am = e.target.closest && e.target.closest('a[data-mail-ref]');
   if (am) { if (am.dataset.gotowe === '1') return; e.preventDefault(); mailOtworz(am); return; }
   const sk = e.target.closest('summary[data-makro]');
@@ -3769,7 +3839,7 @@ var S=D.currentScript,STRONA=(S&&S.getAttribute('data-strona'))||'';
 var RAMKA=(function(){try{return W.self!==W.top;}catch(e){return true;}})(),KONTEKST=RAMKA?'ramka':'strona';
 var AKTYWNE=location.protocol==='https:';
 var POL='https://poradnik.reduks.pl/polityka-prywatnosci.html',TEKST='Ciasteczko? Z Twoją zgodą Google Analytics policzy anonimowo, które części poradnika pomagają, a które trzeba poprawić. Bez reklam i bez danych, które pozwalają Cię rozpoznać. Poradnik działa tak samo, jeśli odmówisz. Szczegóły: ',KROTKI='Ciasteczko? Z Twoją zgodą Google Analytics anonimowo policzy, co w poradniku pomaga. Szczegóły: ',DYMEK='Nic nie szkodzi, więcej dla nas :)';
-var PARAMY={krok_1_klik:['grupa','kraina'],region_wybrany:['region'],problem_wybrany:['obszar','problem'],krok:['numer_kroku','nazwa_kroku'],krok_wstecz:['z_kroku','krok_nr'],wynik_pokazany:['id_karty','karta_id','typ'],klik_kalkulator:['zrodlo','karta_id'],klik_slownik:['zrodlo','karta_id'],haslo_otwarte:['id_hasla'],faq_otwarte:['grupa','id_pytania','karta_id'],nie_znalazlem:['id_ekranu','obszar','tekst_szukany'],formularz_otwarty:['karta_id'],formularz_wyslany:['wynik','karta_id','region'],klik_sklep:['karta_id'],klik_cta:['karta_id','miejsce'],nie_znalazlem_wyslane:['z_kontaktem','obszar','tekst_szukany'],klik_nav:['cel','zrodlo_strony'],tryb_kalkulatora:['tryb'],klik_partner:['zrodlo'],ocena:['wartosc'],lista_oczekujacych_zapis:[]};
+var PARAMY={krok_1_klik:['grupa','kraina'],region_wybrany:['region'],problem_wybrany:['obszar','problem'],krok:['numer_kroku','nazwa_kroku'],krok_wstecz:['z_kroku','krok_nr'],wynik_pokazany:['id_karty','karta_id','typ'],klik_kalkulator:['zrodlo','karta_id'],klik_slownik:['zrodlo','karta_id'],haslo_otwarte:['id_hasla'],faq_otwarte:['grupa','id_pytania','karta_id'],nie_znalazlem:['id_ekranu','obszar','karta_id'],formularz_otwarty:['karta_id'],formularz_wyslany:['wynik','karta_id','region'],klik_sklep:['karta_id'],klik_cta:['karta_id','miejsce'],nie_znalazlem_wyslane:['z_kontaktem','obszar','karta_id'],klik_nav:['cel','zrodlo_strony'],tryb_kalkulatora:['tryb'],klik_partner:['zrodlo'],ocena:['wartosc'],lista_oczekujacych_zapis:[]};
 var ZLE=/@|\d{2}\s*-\s*\d{3}|ZP\/|WY\/|BZQ|ZGL-|:\/\/|\d{6}/i;
 var WRAZLIWE=/^(sprawa|kod|kod_pocztowy|email|mail|tel|telefon|imie|nazwisko|numer|nr|zp)$/i;
 var stan=null,zaladowany=false;
