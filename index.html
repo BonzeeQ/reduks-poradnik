@@ -561,6 +561,20 @@ const PRZEWODNIK_WERSJA = 'v6.7.7-2026-11-30';
 const KARTA_URZAD_URL = "https://poradnik.reduks.pl/karta-koncepcji.pdf";
 const ROZWIAZANIA_URL = 'rozwiazania.html';
 const ADRES = (() => { try { return new URLSearchParams(location.search); } catch (er) { return new URLSearchParams(''); } })();
+const ZP_WZOR = /^ZP-20\d{2}-(0[1-9]|1[0-2])-\d{3}$/;
+const KONTEKST_SS = 'reduks_kontekst_zgloszenia';
+const KONTEKST_PRZEL = (() => { try { const n = performance.getEntriesByType('navigation')[0]; if (!n || n.type !== 'reload') return {};
+  const v = JSON.parse(sessionStorage.getItem(KONTEKST_SS) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (er) { return {}; } })();
+const kontekstZAdresu = k => ADRES.has(k) ? (ADRES.get(k) || '') : (typeof KONTEKST_PRZEL[k] === 'string' ? KONTEKST_PRZEL[k] : '');
+const ZRODLO_Z_ADRESU = ZP_WZOR.test(kontekstZAdresu('z')) ? kontekstZAdresu('z') : '';
+const ROZW_KODY = ['D1', 'D2', 'D3', 'OKNA', 'COKOL', 'INNE'];
+const ROZW_ETYK = { D1: 'Tynk ciepłochronny wapienny', D2: 'Płyty z włókna drzewnego na elewacji', D3: 'Płyty z włókna drzewnego od środka',
+  OKNA: 'Szczelina między ramą a murem', COKOL: 'Górna część fundamentów i cokół', INNE: 'Inny materiał — zaproponujemy po zdjęciach' };
+const rozwEtyk = k => ROZW_ETYK[k] || k;
+const ROZW_Z_ADRESU = (() => { const l = String(kontekstZAdresu('roz')).split(','); return ROZW_KODY.filter(k => l.includes(k)); })();
+try { if (ZRODLO_Z_ADRESU || ROZW_Z_ADRESU.length) sessionStorage.setItem(KONTEKST_SS, JSON.stringify({ z: ZRODLO_Z_ADRESU, roz: ROZW_Z_ADRESU.join(',') })); } catch (er) {}
+const rozw = new Set(ROZW_Z_ADRESU);
+const rozwLista = () => ROZW_KODY.filter(k => rozw.has(k));
 const SPRAWA_Z_ADRESU = /^ZGL-\d{8}-[A-HJ-NP-Z2-9]{6}$/.test(ADRES.get('sprawa') || '') ? ADRES.get('sprawa') : '';
 const ROZ_Z_ADRESU = (() => {
   const id = ADRES.get('rozwiazanie') || '', w = ADRES.get('wersja') || '';
@@ -1254,7 +1268,12 @@ function konfigAdres() {
 }
 const KALK_STRONA = 'https://poradnik.reduks.pl/kalkulator/';
 const jestKalkLink = h => typeof h === 'string' && h.indexOf(KALK_STRONA) === 0;
-function konfigLink(baza, q) { if (!baza) return ''; q.delete('app'); const s = q.toString(); return KALK_STRONA + (s ? '?' + s : ''); }
+function konfigLink(baza, q) { if (!baza) return ''; q.delete('app'); kontekstDoLinku(q); const s = q.toString(); return KALK_STRONA + (s ? '?' + s : ''); }
+function kontekstDoLinku(q) { if (ZRODLO_Z_ADRESU) q.set('z', ZRODLO_Z_ADRESU); if (rozw.size) q.set('roz', rozwLista().join(',')); else q.delete('roz'); return q; }
+function rozwLinki() { document.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); if (!jestKalkLink(h)) return;
+  try { const i = h.indexOf('?'), q = new URLSearchParams(i < 0 ? '' : h.slice(i + 1)); kontekstDoLinku(q); const t = q.toString(); a.setAttribute('href', (i < 0 ? h : h.slice(0, i)) + (t ? '?' + t : '')); } catch (er) {} }); }
+const rozwBlok = () => ROZW_Z_ADRESU.length ? `<fieldset class="uslugi full" data-rozw><legend>Wybrane rozwiązania (możesz dodać kolejne):</legend>${ROZW_KODY.map(k =>
+  `<label class="chk"><input type="checkbox" data-rozw-kod="${esc(k)}"${rozw.has(k) ? ' checked' : ''}> <span>${esc(rozwEtyk(k))}</span></label>`).join('')}</fieldset>` : '';
 function kalkStartAdres() { const baza = konfigBaza(); if (!baza) return ''; const q = new URLSearchParams(); q.set('app', 'konfig'); return konfigLink(baza, q); }
 function kalkStartBox() {
   const u = kalkStartAdres(); if (!u) return '';
@@ -2164,12 +2183,18 @@ function formularz() {
   </form>`;
 }
 
-const OP_RODZAJE = [['nie_dziala', 'nie działa'], ['brakuje_sytuacji', 'brakuje mojej sytuacji'], ['niezrozumiale', 'niezrozumiałe'], ['inne', 'inne']];
+const OP_RODZAJE = [['blad_tresci', 'błąd w treści'], ['nie_na_temat', 'nie na temat'], ['nie_dziala', 'nie działa'], ['brakuje_sytuacji', 'brakuje mojej sytuacji'], ['niezrozumiale', 'niezrozumiałe'], ['inne', 'inne']];
 const OP_MAX = 500;
 const opMailPoprawny = e => e.length <= 120 && /^[^\s@<>"',;:()\[\]\\]+@[^\s@<>"',;:()\[\]\\]+\.[A-Za-z]{2,}$/.test(e);
 const OP_Z_ADRESU = (v => /^ROZ-[A-Z0-9-]{1,60}$/.test(v) && /^ROZ-[A-H]-[A-Z0-9]/.test(v) ? v : '')(ADRES.get('opinia') || '');
-const opNowy = () => ({ otwarty: false, wariant: '', rodzaj: '', kom: '', email: '', zgoda: false, info: '', wysylanie: false, blad: '', kontekst: null });
-let op = Object.assign(opNowy(), { widok: '', kciuki: {}, kciukInfo: '', kciukWysyla: false }, OP_Z_ADRESU ? { otwarty: true, wariant: OP_Z_ADRESU } : {});
+const OP_NUMER_Z_ADRESU = (v => {
+  if (ZP_WZOR.test(v)) return v;
+  if (!/^[A-Z]{2,4}-\d{2,3}(-[A-Z0-9]{2,6})?$/.test(v)) return '';
+  try { const d = JSON.parse(document.getElementById('bank-faq').textContent); return Array.isArray(d.karty) && d.karty.some(k => k && k.id === v) ? v : ''; } catch (er) { return ''; }
+})(OP_Z_ADRESU ? '' : (ADRES.get('opinia') || ''));
+const opNowy = () => ({ otwarty: false, wariant: '', numer: '', rodzaj: '', kom: '', email: '', zgoda: false, info: '', wysylanie: false, blad: '', kontekst: null });
+let op = Object.assign(opNowy(), { widok: '', kciuki: {}, kciukInfo: '', kciukWysyla: false }, OP_Z_ADRESU ? { otwarty: true, wariant: OP_Z_ADRESU, rodzaj: 'blad_tresci' } : {},
+  OP_NUMER_Z_ADRESU ? { otwarty: true, numer: OP_NUMER_Z_ADRESU, rodzaj: 'blad_tresci' } : {});
 const opPolityka = () => (typeof POLITYKA_URL === 'string' ? POLITYKA_URL : '');
 function opWidok() {
   if (st.sent || fpWynik) return 'przyjete';
@@ -2195,6 +2220,7 @@ function opUrzadzenie() {
 }
 function opKontekst() {
   if (op.wariant) return { obszar: ROZ_WEJSCIE[op.wariant.charAt(4)] || '', ekran: op.wariant, odpowiedzi: {}, wersja: PRZEWODNIK_WERSJA, urzadzenie: opUrzadzenie() };
+  if (op.numer) return { obszar: '', ekran: '', numer: op.numer, odpowiedzi: {}, wersja: PRZEWODNIK_WERSJA, urzadzenie: opUrzadzenie() };
   return { obszar: st.area || '', ekran: op.widok, odpowiedzi: opOdpowiedzi(), wersja: PRZEWODNIK_WERSJA, urzadzenie: opUrzadzenie() };
 }
 const opPodpisWyniku = () => (st.area || '') + '|' + JSON.stringify(opOdpowiedzi());
@@ -2211,7 +2237,7 @@ function opWyslij(dane, gotowe) {
 function opFormularz() {
   const pol = opPolityka();
   return `<form id="op-form" class="op-form" novalidate data-op-form>
-    <p class="full" style="margin:0"><b>Twoja opinia${op.wariant ? ' o karcie rozwiązania' : ''}</b> — pomoże nam poprawić Przewodnik.</p>
+    <p class="full" style="margin:0"><b>Twoja opinia${op.wariant ? ' o karcie rozwiązania' : op.numer ? (ZP_WZOR.test(op.numer) ? ' o odpowiedzi ' : ' o karcie ') + esc(op.numer) : ''}</b> — pomoże nam poprawić Przewodnik.</p>
     <fieldset class="full"><legend>Czego dotyczy?</legend>${OP_RODZAJE.map(r => `<label class="chk"><input type="radio" name="op-rodzaj" value="${r[0]}" ${op.rodzaj === r[0] ? 'checked' : ''}> ${r[1]}</label>`).join('')}</fieldset>
     <label class="f full">Komentarz (nieobowiązkowy)<textarea id="op-kom" maxlength="${OP_MAX}" aria-describedby="op-licznik op-uwaga">${esc(op.kom)}</textarea></label>
     <p class="note full" style="margin:0" id="op-licznik" aria-live="polite">${op.kom.length}/${OP_MAX} znaków</p>
@@ -2228,7 +2254,7 @@ const OCENA_KCIUKI = false;
 function renderOpinia() {
   const el = document.getElementById('op'); if (!el) return;
   const w = opWidok();
-  if (op.widok && op.widok !== w) { op.info = ''; op.kciukInfo = ''; if (!op.otwarty && !op.wysylanie) op.wariant = ''; }
+  if (op.widok && op.widok !== w) { op.info = ''; op.kciukInfo = ''; if (!op.otwarty && !op.wysylanie) { op.wariant = ''; op.numer = ''; } }
   op.widok = w;
   let kc = ocBlokOp(w);
   if (OCENA_KCIUKI && w === 'wynik' && !op.wariant) {
@@ -2238,7 +2264,7 @@ function renderOpinia() {
       : `<button class="btn" type="button" data-op="kciuk_gora" aria-label="Tak, pomocne" ${op.kciukWysyla ? 'disabled' : ''}>👍</button><button class="btn" type="button" data-op="kciuk_dol" aria-label="Nie, niepomocne" ${op.kciukWysyla ? 'disabled' : ''}>👎</button>`}</div>
       ${op.kciukInfo ? `<p class="note" style="margin:0" data-kciuk-info role="status">${esc(op.kciukInfo)}</p>` : ''}`;
   }
-  el.innerHTML = `<div class="op" data-opinia="${esc(op.wariant || w)}">${kc}
+  el.innerHTML = `<div class="op" data-opinia="${esc(op.wariant || op.numer || w)}">${kc}
     ${op.otwarty ? opFormularz() : `<button class="lnk" type="button" data-op="otworz">Coś nie działa albo czegoś brakuje?</button>`}
     ${op.info ? `<p class="note" style="margin:6px 0 0" data-op-info role="status">${esc(op.info)}</p>` : ''}</div>`;
 }
@@ -2665,7 +2691,8 @@ function zapD(z, kp) {
   const kf = KONFIG_Z_ADRESU, il = z.t === 'b2b' || !formularzDostepny() ? null : ilBiezaca(),   // pole „Do obliczeń” tylko w formularzu; mailto bez formularza — jak dotąd
     m2 = il ? il.v : typeof z.m2 === 'number' && z.m2 > 0 ? z.m2 : kf ? kf.m2 : null;
   return { o: z.o, q: z.q || null, a: z.ai || {}, u: z.t === 'b2b' ? [] : uslugiWybrane().map(u => u[0]), m2: m2, jm: il ? il.jm : m2 !== null ? 'm2' : null, mk: il ? il.mk : null, kp: kp || null,
-    r: kf && R_SYSTEM[kf.system] ? R_SYSTEM[kf.system] : null, g: kf && [10, 14, 22, 25].includes(kf.grubosc) ? kf.grubosc : null, wer: PRZEWODNIK_WERSJA };
+    r: kf && R_SYSTEM[kf.system] ? R_SYSTEM[kf.system] : null, g: kf && [10, 14, 22, 25].includes(kf.grubosc) ? kf.grubosc : null, wer: PRZEWODNIK_WERSJA,
+    ...(ZRODLO_Z_ADRESU ? { z: ZRODLO_Z_ADRESU } : {}), ...(rozw.size ? { roz: rozwLista() } : {}) };
 }
 function zapytanieMail(z) {
   const kp = /^\d{2}-\d{3}$/.test(String(loc.kod || '')) ? String(loc.kod) : '';
@@ -2825,6 +2852,7 @@ function fpBlok(z, wstecz) {
   return `<form id="fp-form" class="fp" novalidate data-fp>
     <div class="box full fp-opis" data-fp-opis><p style="margin:0"><b>Twoje zapytanie</b></p><ul id="fp-linie">${fpLinie(z)}</ul></div>
     ${nzStan ? `<div class="full">${ilBlok()}</div>` : uslWrap(true)}
+    ${rozwBlok()}
     <label class="f">Imię<input type="text" id="fp-imie" name="imie" autocomplete="given-name" maxlength="80" required></label>
     <label class="f">E-mail<input type="email" id="fp-mail" name="email" autocomplete="email" maxlength="120" required></label>
     <label class="f">Telefon (opcjonalnie)<input type="tel" id="fp-tel" name="tel" inputmode="tel" autocomplete="tel" maxlength="30"></label>
@@ -3376,13 +3404,14 @@ function faqZapytanie() {
   return zapytanieMail({ t: 'inwestor', o: faqObszar(k), on: k.grupa + (k.podgrupa ? ' / ' + k.podgrupa : ''), d: '', odp: kontekstOdp(false).concat([['pytanie', 'Pytanie z karty', k.pytanie]]), oc: null, nw: [], q: k.id, ai: {} });
 }
 let faqTryb = 'pelna';
+let faqCtaTyp = null;
 const FAQ_TRYB = {
   pelna: ['Wyślij mi pełną odpowiedź', 'Wyślij wiadomość z własnej poczty — pytanie z karty jest już w treści. Odpowiemy pełną odpowiedzią e-mailem.'],
   ogl: ['Oględziny / audyt', 'Wyślij wiadomość z własnej poczty — pytanie z karty i wybrana usługa są już w treści. Odpowiemy z propozycją terminu.']
 };
 function faqEkran() {
   const k = BANK_ID[faqK], T = FAQ_TRYB[faqTryb] || FAQ_TRYB.pelna;
-  return `<h2>${T[0]}</h2><p class="lead">${esc(k.pytanie)}</p>
+  return `<h2>${esc(CTA_ETYK[faqCtaTyp] || T[0])}</h2><p class="lead">${esc(k.pytanie)}</p>
     <div class="box" data-faq-kontakt="${esc(k.id)}" data-faq-tryb="${faqTryb === 'ogl' ? 'ogl' : 'pelna'}"><p>${esc(k.odpowiedz_krotka)}</p></div>
     ${formularzDostepny() ? fpBlok(faqZapytanie(), '<button class="btn" type="button" data-act="faqback">Wstecz</button>') : mailBlok(faqZapytanie(), T[1], 'Napisz e-mail z pytaniem') + '<div class="nav"><button class="btn" type="button" data-act="faqback">Wstecz</button></div>'}`;
 }
@@ -3708,6 +3737,7 @@ document.addEventListener('input', e => { if (e.target && e.target.id === 'tem-t
   if (e.target && e.target.id === 'fp-kp') fpKpSprawdz(false);
   if (e.target && e.target.id === 'wap-m2' && st.wapno) { const v = parseFloat(String(e.target.value).replace(',', '.')); st.wapno.m2 = v >= 1 && v <= 10000 ? Math.round(v * 2) / 2 : null; mailOdswiez(); } });
 document.addEventListener('change', e => { if (e.target && e.target.id === 'tem-zgoda') { mailZgoda(e.target.checked); return; }
+  if (e.target && e.target.dataset && e.target.dataset.rozwKod && ROZW_KODY.includes(e.target.dataset.rozwKod)) { if (e.target.checked) rozw.add(e.target.dataset.rozwKod); else rozw.delete(e.target.dataset.rozwKod); rozwLinki(); return; }
   if (e.target && e.target.dataset && e.target.dataset.usluga && e.target.dataset.usluga === uslugaStala()) { e.target.checked = true; return; }
   if (e.target && e.target.dataset && e.target.dataset.usluga) { const u = e.target.dataset.usluga, przed = konsTryb(); if (e.target.checked) uslugi.add(u); else uslugi.delete(u);
     if (e.target.checked && ['ogl', 'aud'].includes(u)) { const kk = faqK || (st.area && st.karta) || (st.area && st.kartaWynik) || ''; if (kk) lejekFaq('przycisk', kk, 'oglednie'); }
@@ -3783,11 +3813,11 @@ document.addEventListener('click', e => {
       ga('klik_cta', { karta_id: id, miejsce: b.closest('#cta-pasek') ? 'pasek' : 'karta', zrodlo: lejekZr }); const pa = document.getElementById('cta-pasek'); if (pa) pa.hidden = true; }
     const ct = CTA_ETYK[b.dataset.ctaTyp] ? b.dataset.ctaTyp : ctaTyp(BANK_ID[id], b.dataset.faqZrodlo); lejekFaq('przycisk', id, ct === 'ogl' ? 'oglednie' : 'pelna');
     if (b.dataset.faqZrodlo === 'wynik' && !faqK && opWidok() === 'wynik') { st.karta = id; st.wapno = null; uslugi.clear(); kons.bezMat = false; ctaUslugi(BANK_ID[id], ct); dalej(); return; }
-    kontaktZeruj(); ctaUslugi(BANK_ID[id], ct); faqK = id; faqTryb = ct === 'ogl' ? 'ogl' : 'pelna'; render(); return; }
+    kontaktZeruj(); ctaUslugi(BANK_ID[id], ct); faqK = id; faqTryb = ct === 'ogl' ? 'ogl' : 'pelna'; faqCtaTyp = ct; render(); return; }
   if (b.dataset.faqOgl) { autoStop(); const id = b.dataset.faqOgl, k = BANK_ID[id]; if (!k) return;
     lejekFaq('przycisk', id, 'oglednie'); const u = faqOglUsluga(k);
     if (b.dataset.faqZrodlo === 'wynik' && !faqK && opWidok() === 'wynik') { st.karta = id; st.wapno = null; uslugi.add(u); dalej(); return; }
-    kontaktZeruj(); uslugi.add(u); faqK = id; faqTryb = 'ogl'; render(); return; }
+    kontaktZeruj(); uslugi.add(u); faqK = id; faqTryb = 'ogl'; faqCtaTyp = null; render(); return; }
   if (b.dataset.pytGrupa !== undefined && pyt) { autoStop(); const G = pytGrupa(b.dataset.pytGrupa); if (!G) return; lejekFaq('grupa', faqSlug(G.g)); pyt.g = G.g; pyt.p = null; render(); return; }
   if (b.dataset.pytPod !== undefined && pyt && pyt.g) { autoStop(); lejekFaq('podgrupa', faqSlug(b.dataset.pytPod)); pyt.p = b.dataset.pytPod; render(); return; }
   if (b.dataset.pytKarta && pyt && BANK_ID[b.dataset.pytKarta]) { autoStop(); lejekFaq('karta', b.dataset.pytKarta); pyt.k = b.dataset.pytKarta; render(); return; }
@@ -3820,7 +3850,7 @@ document.addEventListener('click', e => {
       if (wynikCtaTyp() === 'ogl') { uslugi.delete('mat'); kons.bezMat = true; if (!sciezkaBezWyceny()) uslugi.add(['kupno', 'ogloszenie'].includes(st.area) ? 'ogl' : 'aud'); }
       else if (wynikCtaTyp() === 'dobor') { uslugi.delete('aud'); uslugi.delete('ogl'); kons.bezMat = false; } }
     POKAZ_WYNIK = 'pokazWynik' in b.dataset; dalej(); }
-  if (act === 'faqback') { faqK = null; render(); return; }
+  if (act === 'faqback') { faqK = null; faqCtaTyp = null; render(); return; }
   if (act === 'nzstart') { autoStop(); const zst = b.hasAttribute('data-kontakt-formularz'); lejekZr = zst ? 'kontakt' : 'lista'; const q = document.getElementById('faq-szukaj'); nzStart(q ? q.value : '');
     if (zst) requestAnimationFrame(() => { const v = document.getElementById('view'); if (v) v.scrollIntoView({ block: 'start' }); });
     return; }
@@ -3925,7 +3955,7 @@ window.addEventListener('message', (e) => { if (window.parent !== window && e.so
 faqRender();
 render();
 faqOtworzZAdresu();
-if (KARTA_Z_ADRESU && ADRES.get('f') === 'wycena' && BANK_ID[KARTA_Z_ADRESU]) { lejekZr = LEJEK_Z || 'inne'; kontaktZeruj(); if (BANK_ID[KARTA_Z_ADRESU].mat === 1) uslugi.add('mat'); faqK = KARTA_Z_ADRESU; faqTryb = 'pelna'; render();
+if (KARTA_Z_ADRESU && (ADRES.get('f') === 'wycena' || ROZW_Z_ADRESU.length) && BANK_ID[KARTA_Z_ADRESU]) { lejekZr = LEJEK_Z || 'inne'; kontaktZeruj(); if (BANK_ID[KARTA_Z_ADRESU].mat === 1) uslugi.add('mat'); faqK = KARTA_Z_ADRESU; faqTryb = 'pelna'; render();
   requestAnimationFrame(() => { const v = document.getElementById('view'); if (v) v.scrollIntoView({ block: 'start' }); }); }
 else if (!KARTA_Z_ADRESU && ADRES.get('f') === 'kontakt') { lejekZr = 'kontakt'; nzStart('');
   requestAnimationFrame(() => { const v = document.getElementById('view'); if (v) v.scrollIntoView({ block: 'start' }); }); }

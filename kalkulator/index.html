@@ -51,7 +51,9 @@ var PK=U.get('p')||'',MU=liczba(U.get('m')!=null?U.get('m'):U.get('m2')),GU=licz
 var sel=D.getElementById('kalk-produkt'),mIn=D.getElementById('kalk-m2'),mPole=D.getElementById('kalk-m2-pole'),gIn=D.getElementById('kalk-g'),
 gPom=D.getElementById('kalk-g-pom'),out=D.getElementById('kalk-wynik'),zas=D.getElementById('kalk-zasady'),wyc=D.getElementById('kalk-wycena'),
 form=D.getElementById('kalk-form'),brak=D.getElementById('kalk-brak');
-var cel=BANK?'../?k='+encodeURIComponent(BANK):'../';wyc.setAttribute('href',BANK?cel+'&f=wycena&z=kalkulator':cel);if(GAID)wyc.setAttribute('data-lejek-karta',GAID);D.getElementById('kalk-formularz').setAttribute('href',cel);
+var ZR=/^ZP-20\d{2}-(0[1-9]|1[0-2])-\d{3}$/.test(U.get('z')||'')?U.get('z'):'',RZ=/^[A-Z0-9]{1,10}(,[A-Z0-9]{1,10}){0,9}$/.test(U.get('roz')||'')?U.get('roz'):'',
+KTX=[ZR?'z='+ZR:'',RZ?'roz='+encodeURIComponent(RZ):''].filter(String).join('&');
+var cel=BANK?'../?k='+encodeURIComponent(BANK)+(KTX?'&'+KTX:''):(KTX?'../?'+KTX:'../');wyc.setAttribute('href',BANK?cel+'&f=wycena'+(ZR?'':'&z=kalkulator'):cel);if(GAID)wyc.setAttribute('data-lejek-karta',GAID);D.getElementById('kalk-formularz').setAttribute('href',cel);
 if(PK&&P[PK])sel.value=PK;else if(PK){brak.appendChild(el('p','kalk-flaga','Dla tego materiału nie mamy w kalkulatorze danych z karty technicznej — napisz do nas, policzymy ilość.'));}
 if(GU>0&&GU<=200)gIn.value=fm(GU);
 var mStala=MU>0&&MU<=MAXM?MU:NaN;
@@ -61,7 +63,7 @@ b.addEventListener('click',function(){mIn.value=fm(mStala);mStala=NaN;p.parentNo
 mPole.parentNode.replaceChild(p,mPole);}
 mTekst();
 function stan(){var x=P[sel.value]||null,m2=mStala>0?mStala:liczba(mIn.value),g=liczba(gIn.value);if(m2>MAXM)m2=NaN;return{x:x,m2:m2,g:g,r:x?licz(x,m2,g):null};}
-function wycHref(s){if(!BANK)return;var h=cel+'&f=wycena&z=kalkulator';if(s.x){h+='&p='+encodeURIComponent(s.x.klucz);if(s.m2>0)h+='&m='+String(Math.round(s.m2*100)/100);if(s.g>0)h+='&g='+String(Math.round(s.g*10)/10);if(s.r&&s.r.kg&&!s.r.zakres&&!(s.r.braki&&s.r.braki.length)&&s.r.kg[0]>0){h+='&kg='+String(Math.round(s.r.kg[0]*10)/10);if(s.r.opk&&!s.x.sprz&&s.r.opk[0]>0)h+='&w='+s.r.opk[0]+'&j='+(s.x.formy[0]==='worek'?'worek':'opakowanie');}}wyc.setAttribute('href',h);}
+function wycHref(s){if(!BANK)return;var h=cel+'&f=wycena'+(ZR?'':'&z=kalkulator');if(s.x){h+='&p='+encodeURIComponent(s.x.klucz);if(s.m2>0)h+='&m='+String(Math.round(s.m2*100)/100);if(s.g>0)h+='&g='+String(Math.round(s.g*10)/10);if(s.r&&s.r.kg&&!s.r.zakres&&!(s.r.braki&&s.r.braki.length)&&s.r.kg[0]>0){h+='&kg='+String(Math.round(s.r.kg[0]*10)/10);if(s.r.opk&&!s.x.sprz&&s.r.opk[0]>0)h+='&w='+s.r.opk[0]+'&j='+(s.x.formy[0]==='worek'?'worek':'opakowanie');}}wyc.setAttribute('href',h);}
 function licz2(){var s=stan(),x=s.x,r=s.r;wycHref(s);out.textContent='';zas.textContent='';
 gPom.textContent=x?(x.gmin&&x.gmax?'Karta podaje '+fm(x.gmin.w)+'–'+fm(x.gmax.w)+' mm'+zr(x.gmax.s)+'. Puste pole = wynik dla całego zakresu.':'Grubość: '+'karta nie podaje — zapytaj nas'+'.'):'';
 if(!x){out.appendChild(el('p','','Wybierz produkt.'));return s;}
