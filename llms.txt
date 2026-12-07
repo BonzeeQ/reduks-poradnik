@@ -35,6 +35,8 @@ Każda strona pytania zawiera krótką odpowiedź i wskazanie, kiedy przerwać p
 - [Jak wietrzyć stary dom po ociepleniu?](https://poradnik.reduks.pl/pytania/jak-wietrzyc-stary-dom-po-ociepleniu.html): Ocieplam / ogrzewam
 - [Czy ogrzewać pomieszczenia, z których nie korzystam?](https://poradnik.reduks.pl/pytania/czy-ogrzewac-pomieszczenia-z-ktorych-nie-korzystam.html): Ocieplam / ogrzewam
 - [Czy suszenie prania w domu szkodzi starym ścianom?](https://poradnik.reduks.pl/pytania/czy-suszenie-prania-w-domu-szkodzi-starym-scianom.html): Ocieplam / ogrzewam
+- [Czy można położyć fotowoltaikę na dachu zabytku?](https://poradnik.reduks.pl/pytania/czy-mozna-polozyc-fotowoltaike-na-dachu-zabytku.html): Ocieplam / ogrzewam
+- [Czy dachówki solarne to dobry pomysł na stary dom?](https://poradnik.reduks.pl/pytania/czy-dachowki-solarne-to-dobry-pomysl-na-stary-dom.html): Ocieplam / ogrzewam
 - [Co trzeba zostawić przy ociepleniu stropu pod strychem?](https://poradnik.reduks.pl/pytania/co-trzeba-zostawic-przy-ociepleniu-stropu-pod-strychem.html): Ocieplam / ogrzewam
 - [Co kupić do ocieplenia ściany szkieletowej od środka?](https://poradnik.reduks.pl/pytania/co-kupic-do-ocieplenia-sciany-szkieletowej-od-srodka.html): Ocieplam / ogrzewam
 - [Co kupić do ocieplenia stropu lub podłogi między legarami?](https://poradnik.reduks.pl/pytania/co-kupic-do-ocieplenia-stropu-lub-podlogi-miedzy-legarami.html): Ocieplam / ogrzewam

@@ -112,7 +112,8 @@ var S=D.currentScript,STRONA=(S&&S.getAttribute('data-strona'))||'';
 var RAMKA=(function(){try{return W.self!==W.top;}catch(e){return true;}})(),KONTEKST=RAMKA?'ramka':'strona';
 var AKTYWNE=location.protocol==='https:';
 var POL='https://poradnik.reduks.pl/polityka-prywatnosci.html',TEKST='Ciasteczko? Z Twoją zgodą Google Analytics policzy anonimowo, które części poradnika pomagają, a które trzeba poprawić. Bez reklam i bez danych, które pozwalają Cię rozpoznać. Poradnik działa tak samo, jeśli odmówisz. Szczegóły: ',KROTKI='Ciasteczko? Z Twoją zgodą Google Analytics anonimowo policzy, co w poradniku pomaga. Szczegóły: ',DYMEK='Nic nie szkodzi, więcej dla nas :)';
-var PARAMY={krok_1_klik:['grupa','kraina'],region_wybrany:['region'],problem_wybrany:['obszar','problem'],krok:['numer_kroku','nazwa_kroku'],krok_wstecz:['z_kroku','krok_nr'],wynik_pokazany:['id_karty','karta_id','typ'],klik_kalkulator:['zrodlo','karta_id','produkt'],klik_slownik:['zrodlo','karta_id'],haslo_otwarte:['id_hasla'],faq_otwarte:['grupa','id_pytania','karta_id'],nie_znalazlem:['id_ekranu','obszar','karta_id'],formularz_otwarty:['karta_id'],formularz_wyslany:['wynik','karta_id','region'],klik_sklep:['karta_id','produkt'],klik_cta:['karta_id','miejsce'],nie_znalazlem_wyslane:['z_kontaktem','obszar','karta_id'],klik_nav:['cel','zrodlo_strony'],tryb_kalkulatora:['tryb'],klik_partner:['zrodlo'],ocena:['wartosc'],lista_oczekujacych_zapis:[],kalkulator_wynik:['karta_id','produkt','m2'],klik_wycena:['karta_id','produkt']};
+var PARAMY={krok_1_klik:['grupa','kraina'],region_wybrany:['region'],problem_wybrany:['obszar','problem'],krok:['numer_kroku','nazwa_kroku'],krok_wstecz:['z_kroku','krok_nr'],wynik_pokazany:['id_karty','karta_id','typ'],klik_kalkulator:['zrodlo','karta_id','produkt'],klik_slownik:['zrodlo','karta_id'],haslo_otwarte:['id_hasla'],faq_otwarte:['grupa','id_pytania','karta_id'],nie_znalazlem:['id_ekranu','obszar','karta_id'],formularz_otwarty:['karta_id','zrodlo','utm_campaign'],formularz_wyslany:['wynik','karta_id','region','zrodlo','utm_campaign'],klik_sklep:['karta_id','produkt'],klik_cta:['karta_id','miejsce','zrodlo','utm_campaign'],nie_znalazlem_wyslane:['z_kontaktem','obszar','karta_id'],klik_nav:['cel','zrodlo_strony'],tryb_kalkulatora:['tryb'],klik_partner:['zrodlo'],ocena:['wartosc'],lista_oczekujacych_zapis:[],kalkulator_wynik:['karta_id','produkt','m2'],klik_wycena:['karta_id','produkt','zrodlo','utm_campaign']};
+var LEJEK={klik_cta:1,formularz_otwarty:1,formularz_wyslany:1,klik_wycena:1},ZRODLA=/^(karta|kalkulator|wynik|pasek|lista|kontakt|inne)$/;
 var ZLE=/@|\d{2}\s*-\s*\d{3}|ZP\/|WY\/|BZQ|ZGL-|:\/\/|\d{6}/i;
 var WRAZLIWE=/^(sprawa|kod|kod_pocztowy|email|mail|tel|telefon|imie|nazwisko|numer|nr|zp)$/i;
 var stan=null,zaladowany=false;
@@ -138,10 +139,14 @@ n.forEach(function(k){dom.forEach(function(d){sc.forEach(function(s){D.cookie=k+
 function wycofaj(){W['ga-disable-'+ID]=true;if(zaladowany)gtag('consent','update',{analytics_storage:'denied'});ciastka();}
 W.reduksGA=function(n,p){if(!AKTYWNE||stan!=='tak'||!Object.prototype.hasOwnProperty.call(PARAMY,n))return;var o={kontekst:KONTEKST};
 PARAMY[n].forEach(function(k){var v=p&&p[k];if(v==null||v==='')return;v=typeof v==='number'&&isFinite(v)?v:String(v).slice(0,100);if(typeof v==='string'&&ZLE.test(v))return;o[k]=v;});
+if(LEJEK[n]){if(o.zrodlo&&!ZRODLA.test(o.zrodlo))delete o.zrodlo;delete o.utm_campaign;var kp=kampania();if(kp)o.utm_campaign=kp;}
 try{gtag('event',n,o);}catch(e){}};
 W.reduksGAKarta=function(id){if(!AKTYWNE||stan!=='tak')return;id=String(id||'');if(!/^[A-Za-z0-9:_-]{1,60}$/.test(id)||ZLE.test(id))return;
 var u=adres(),q=u.indexOf('?'),pl=location.protocol+'//'+location.host+'/karta/'+encodeURIComponent(id)+(q<0?'':u.slice(q));
 try{gtag('event','page_view',{page_location:pl,page_title:'Karta '+id,karta_id:id,kontekst:KONTEKST});}catch(e){}};
+function kampania(){try{var v=new URLSearchParams(location.search).get('utm_campaign')||'';return /^[A-Za-z0-9_.-]{1,100}$/.test(v)&&!ZLE.test(v)?v:'';}catch(e){return'';}}
+function utmDo(el){try{var u=new URL(el.getAttribute('href'),location.href);if(u.host!==location.host)return;var q=new URLSearchParams(location.search),zm=false;q.forEach(function(v,k){if(/^utm_(source|medium|campaign|term|content|id)$/.test(k)&&!ZLE.test(v)&&/^[A-Za-z0-9_.-]{1,100}$/.test(v)&&!u.searchParams.has(k)){u.searchParams.set(k,v);zm=true;}});if(zm)el.setAttribute('href',u.pathname+u.search+u.hash);}catch(e){}}
+function lejekPar(el){var z=el.getAttribute('data-lejek-cta')||'',k=el.getAttribute('data-lejek-karta')||'';return{zrodlo:ZRODLA.test(z)?z:'inne',karta_id:/^[A-Za-z0-9:_-]{1,60}$/.test(k)?k:''};}
 var ost='';
 function haslo(h,wymus){h=String(h||'').replace(/^#/,'');try{h=decodeURIComponent(h);}catch(e){return;}
 if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(h)||/^litera-/.test(h))return;var el=D.getElementById(h);if(!el||el.tagName!=='SECTION')return;
@@ -182,6 +187,7 @@ if(!AKTYWNE)return;
 gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 D.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var z=t.closest('[data-zgoda]');if(z){decyzja(z.getAttribute('data-zgoda'));return;}
 if(t.closest('[data-zgoda-ustawienia]')){e.preventDefault();baner();return;}
+var lc=t.closest('a[data-lejek-cta]');if(lc){utmDo(lc);if(lc.getAttribute('data-lejek-cta')!=='kalkulator')W.reduksGA('klik_cta',lejekPar(lc));}
 var nv=t.closest('a[data-nav]');if(nv)W.reduksGA('klik_nav',{cel:nv.getAttribute('data-nav'),zrodlo_strony:STRONA==='seo'?'pytania':(STRONA||'poradnik')});
 if(STRONA==='slownik'){var l=t.closest('a[href^="#"]');if(l&&l.getAttribute('href')===location.hash)haslo(l.getAttribute('href'),true);}});
 if(STRONA==='kalkulator')W.addEventListener('message',function(e){var d=e.data,o=String(e.origin||'');if(!d||typeof d!=='object'||!/^https:[/][/]([a-z0-9-]+[.])*(googleusercontent[.]com|script[.]google[.]com)$/.test(o))return;
