@@ -2497,6 +2497,8 @@ let PYT_WEJSCIE = false;
 const ekranKlucz = () => (st.area || '') + '|' + st.step + '|' + opWidok() + '|' + (st.area ? '' : (grupa || '') + '|' + (pod || '') + '|' + (tem ? tem.k + ':' + tem.krok : '') + '|' + (loc.region ? '' : makro || '')) + '|' + (faqK || '') + '|' + pytKlucz();
 const TRZYMAJ_MAX = 600;
 const TRZYMAJ_WIDAC = 0;
+const MOBIL_MAX = 600;
+const mobil = () => { try { return (window.innerWidth || 0) > 0 && window.innerWidth <= MOBIL_MAX; } catch (er) { return false; } };
 let KROK_NAPRZOD = false;
 function trzymajWysokosc(h0, y0) {
   try {
@@ -2527,7 +2529,8 @@ function renderInner() {
   renderWidok(); renderOpinia(); lejekEkran(); ocWypelnij(); gaEkran();
   const k = ekranKlucz(), nowy = k !== EKRAN_KLUCZ, pierwszy = EKRAN_KLUCZ === null;
   EKRAN_KLUCZ = k;
-  const w = opWidok(), doNaglowka = nowy && !pierwszy && ((POKAZ_WYNIK && w === 'wynik') || w === 'kontakt' || w === 'przyjete' || PYT_WEJSCIE); POKAZ_WYNIK = false; PYT_WEJSCIE = false;
+  const pytNaprzod = KROK_NAPRZOD && mobil() && !!st.area && !['wynik', 'kontakt', 'przyjete'].includes(opWidok());
+  const w = opWidok(), doNaglowka = nowy && !pierwszy && ((POKAZ_WYNIK && w === 'wynik') || w === 'kontakt' || w === 'przyjete' || PYT_WEJSCIE || pytNaprzod); POKAZ_WYNIK = false; PYT_WEJSCIE = false;
   const nad = trzymajWysokosc(doNaglowka || pierwszy ? 0 : h0, y0); KROK_NAPRZOD = false;
   if (doNaglowka || (nad && nowy && !pierwszy)) przewinDoNaglowka(w); else if (!pierwszy) przywrocPozycje(y0);
   if (nowy && !pierwszy) fokusNaglowka();
@@ -3224,7 +3227,7 @@ function zanimWstaw(d) { try { const m = d && d.querySelector(':scope > .faq-k-i
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.matches && d.matches('details.faq-k') && d.open) { zanimWstaw(d); faqZdanieSync(d); } }, true);
 function faqKartaTresc(k, zrodlo, leniwie) {
   const id = esc(k.id), t = ctaTyp(k, zrodlo), u = zrodlo === 'wynik' || t === 'ogl' ? '' : faqKalkAdres(k), uw = zrodlo === 'wynik' && t !== 'ogl' ? faqKalkWynik(k) : null;
-  return `<p class="faq-pyt" data-faq-pyt><b class="faq-et">Pytanie:</b> <span class="faq-pyt-t">„${esc(k.pytanie)}”</span></p><p class="faq-et-l" data-faq-odp-et><b class="faq-et">Odpowiedź:</b></p>${faqOdpHtml(k.odpowiedz_krotka, k.odp_dodatek)}${faqZrodlaHtml(k)}${faqZdanieHtml(k)}${faqStopHtml(k)}${faqCtaHtml(k, zrodlo, zanimMiejsce(leniwie))}${uw ? `<p class="faq-kalk-p"><a class="btn" data-kalk-problem="${id}"${uw.tynk ? ' data-tynk-link' : ''} href="${esc(uw.u)}" target="_blank" rel="noopener">Policz materiał dla tego problemu</a></p>` : ''}${RAMKA_FACHOWCY}
+  return `<p class="faq-pyt" data-faq-pyt><b class="faq-et">Pytanie:</b> <span class="faq-pyt-t">„${esc(k.pytanie)}”</span></p><p class="faq-et-l" data-faq-odp-et><b class="faq-et">Odpowiedź:</b></p>${faqOdpHtml(k.odpowiedz_krotka, k.odp_dodatek)}${plytyCtaWyzej(k) ? faqCtaHtml(k, zrodlo, zanimMiejsce(leniwie)) + faqZrodlaHtml(k) + faqZdanieHtml(k) + faqStopHtml(k) : faqZrodlaHtml(k) + faqZdanieHtml(k) + faqStopHtml(k) + faqCtaHtml(k, zrodlo, zanimMiejsce(leniwie))}${uw ? `<p class="faq-kalk-p"><a class="btn" data-kalk-problem="${id}"${uw.tynk ? ' data-tynk-link' : ''} href="${esc(uw.u)}" target="_blank" rel="noopener">Policz materiał dla tego problemu</a></p>` : ''}${RAMKA_FACHOWCY}
       <div class="faq-akcje" data-faq-akcje>${u ? `<a class="btn" data-faq-kalk="${id}" href="${esc(u)}" target="_blank" rel="noopener">Policz materiał</a>` : ''}${t === 'ogl' ? '' : `<button class="btn" type="button" data-faq-ogl="${id}" data-faq-zrodlo="${zrodlo}">Oględziny / audyt</button>`}</div>${faqSklepHtml(k)}${zrodlo === 'wynik' ? '' : `<div class="oc-slot" data-oc-slot="${id}"></div>`}`;
 }
 
@@ -3267,6 +3270,7 @@ const CTA_ZACH = { ogl: 'Opisane objawy wymagają oceny na miejscu. Napisz, co w
   kons: 'Twoja sytuacja wymaga oceny. Zapytaj o konsultację — cenę i termin podamy w odpowiedzi.',
   dobor: 'Odpowiemy e-mailem: co zrobić, w jakiej kolejności i jakie materiały dobrać.',   // bez słowa „wycena” w opisie (zasada ramki v6.7.4)
   neutral: 'Opisz swoją sytuację — odpowiemy e-mailem.' };
+const plytyCtaWyzej = k => !!k && /^PLY-/.test(String(k.id || '')) && mobil();
 function faqCtaHtml(k, zrodlo, zanimBlok) {
   const t = ctaTyp(k, zrodlo);
   return `<div class="faq-cta" data-faq-cta-blok data-cta-typ="${t}">${zanimBlok || ''}<p class="faq-zach">${CTA_ZACH[t]}</p><button class="btn btn-conversion" type="button" data-faq-cta="${esc(k.id)}" data-faq-zapytaj="${esc(k.id)}" data-cta-typ="${t}" data-faq-zrodlo="${esc(zrodlo)}">${CTA_ETYK[t]}</button></div>`;
