@@ -573,6 +573,10 @@ const ROZW_ETYK = { D1: 'Tynk ciepłochronny wapienny', D2: 'Płyty z włókna d
 const rozwEtyk = k => ROZW_ETYK[k] || k;
 const ROZW_Z_ADRESU = (() => { const l = String(kontekstZAdresu('roz')).split(','); return ROZW_KODY.filter(k => l.includes(k)); })();
 try { if (ZRODLO_Z_ADRESU || ROZW_Z_ADRESU.length) sessionStorage.setItem(KONTEKST_SS, JSON.stringify({ z: ZRODLO_Z_ADRESU, roz: ROZW_Z_ADRESU.join(',') })); } catch (er) {}
+const KANAL_SS = 'reduks_kanal_wejscia', KANALY = ['archiday'];
+const KANAL_WEJSCIA = (() => { try {
+  if (ADRES.get('utm_source') === 'archiday' && ADRES.get('utm_campaign') === 'archiday2026') { sessionStorage.setItem(KANAL_SS, 'archiday'); return 'archiday'; }
+  const p = sessionStorage.getItem(KANAL_SS) || ''; return KANALY.includes(p) ? p : ''; } catch (er) { return ''; } })();
 const rozw = new Set(ROZW_Z_ADRESU);
 const rozwLista = () => ROZW_KODY.filter(k => rozw.has(k));
 const SPRAWA_Z_ADRESU = /^ZGL-\d{8}-[A-HJ-NP-Z2-9]{6}$/.test(ADRES.get('sprawa') || '') ? ADRES.get('sprawa') : '';
@@ -1420,6 +1424,7 @@ function lejekEkran() {
 function ga(n, p) { try { if (typeof window.reduksGA === 'function') window.reduksGA(n, p || {}); else if (GA_KOLEJKA_N.test(n) && GA_KOLEJKA.length < 10) GA_KOLEJKA.push([n, p || {}]); } catch (er) {} }
 const GA_KOLEJKA_N = /^formularz_otwarty$/, GA_KOLEJKA = [];
 setTimeout(() => { try { if (typeof window.reduksGA === 'function') GA_KOLEJKA.splice(0).forEach(x => window.reduksGA(x[0], x[1])); } catch (er) {} }, 0);
+const lejekZrodlo = () => lejekZr && lejekZr !== 'inne' ? lejekZr : (KANAL_WEJSCIA || 'inne');
 let lejekZr = '';
 function gaKarta() {
   try { return faqK || (pyt && pyt.k) || (st.area && st.karta) || (st.area && st.kartaWynik) || (st.area && !st.temat ? rozKlucz() : '') || (tem ? tem.k : '') || st.area || ''; } catch (er) { return ''; }
@@ -1496,7 +1501,7 @@ function gaEkran() {
     GA.faqK = faqK || '';
     GA.pytK = pk;
     const f = !!document.getElementById('fp-form');
-    if (f && !GA.form) ga('formularz_otwarty', { karta_id: gaKarta(), zrodlo: lejekZr || 'inne' });
+    if (f && !GA.form) ga('formularz_otwarty', { karta_id: gaKarta(), zrodlo: lejekZrodlo() });
     GA.form = f;
   } catch (er) {}
 }
@@ -2732,7 +2737,7 @@ function zapD(z, kp) {
     m2 = il ? il.v : typeof z.m2 === 'number' && z.m2 > 0 ? z.m2 : kf ? kf.m2 : null;
   return { o: z.o, q: z.q || null, a: z.ai || {}, u: z.t === 'b2b' ? [] : uslugiWybrane().map(u => u[0]), m2: m2, jm: il ? il.jm : m2 !== null ? 'm2' : null, mk: il ? il.mk : null, kp: kp || null,
     r: kf && R_SYSTEM[kf.system] ? R_SYSTEM[kf.system] : null, g: kf && [10, 14, 22, 25].includes(kf.grubosc) ? kf.grubosc : null, wer: PRZEWODNIK_WERSJA,
-    ...(ZRODLO_Z_ADRESU ? { z: ZRODLO_Z_ADRESU } : {}), ...(rozw.size ? { roz: rozwLista() } : {}) };
+    ...(ZRODLO_Z_ADRESU ? { z: ZRODLO_Z_ADRESU } : {}), ...(rozw.size ? { roz: rozwLista() } : {}), ...(KANAL_WEJSCIA ? { kanal: KANAL_WEJSCIA } : {}) };
 }
 function zapytanieMail(z) {
   const kp = /^\d{2}-\d{3}$/.test(String(loc.kod || '')) ? String(loc.kod) : '';
@@ -2965,7 +2970,7 @@ const FP_TEST = /@([a-z0-9-]+\.)*(reduks\.pl|jgbe\.pl)$/i;
 let fpTest = false;
 function fpSukces(kod, zp) {
   if (!fpWynik && !fpTest && nzStan) ga('nie_znalazlem_wyslane', { z_kontaktem: 'tak', obszar: nzStan.o, karta_id: nzStan.k });
-  if (!fpWynik && !fpTest) ga('formularz_wyslany', { wynik: 'ok', karta_id: gaKarta(), region: loc.region || '', zrodlo: lejekZr || 'inne' });
+  if (!fpWynik && !fpTest) ga('formularz_wyslany', { wynik: 'ok', karta_id: gaKarta(), region: loc.region || '', zrodlo: lejekZrodlo() });
   FP_W_TOKU = false; fpKopiaCzysc(); fpKopiaUkryj();
   fpWynik = { kod: FP.KOD.test(String(kod || '')) ? String(kod) : '', zp: FP.ZP.test(String(zp || '')) ? String(zp) : '' };
   fpProba = { id: '', odcisk: '' }; render();
@@ -4010,7 +4015,7 @@ var RAMKA=(function(){try{return W.self!==W.top;}catch(e){return true;}})(),KONT
 var AKTYWNE=location.protocol==='https:';
 var POL='https://poradnik.reduks.pl/polityka-prywatnosci.html',TEKST='Ciasteczko? Z Twoją zgodą Google Analytics policzy anonimowo, które części poradnika pomagają, a które trzeba poprawić. Bez reklam i bez danych, które pozwalają Cię rozpoznać. Poradnik działa tak samo, jeśli odmówisz. Szczegóły: ',KROTKI='Ciasteczko? Z Twoją zgodą Google Analytics anonimowo policzy, co w poradniku pomaga. Szczegóły: ',DYMEK='Nic nie szkodzi, więcej dla nas :)';
 var PARAMY={krok_1_klik:['grupa','kraina'],region_wybrany:['region'],problem_wybrany:['obszar','problem'],krok:['numer_kroku','nazwa_kroku'],krok_wstecz:['z_kroku','krok_nr'],wynik_pokazany:['id_karty','karta_id','typ'],klik_kalkulator:['zrodlo','karta_id','produkt'],klik_slownik:['zrodlo','karta_id'],haslo_otwarte:['id_hasla'],faq_otwarte:['grupa','id_pytania','karta_id'],nie_znalazlem:['id_ekranu','obszar','karta_id'],formularz_otwarty:['karta_id','zrodlo','utm_campaign'],formularz_wyslany:['wynik','karta_id','region','zrodlo','utm_campaign'],klik_sklep:['karta_id','produkt'],klik_cta:['karta_id','miejsce','zrodlo','utm_campaign'],nie_znalazlem_wyslane:['z_kontaktem','obszar','karta_id'],klik_nav:['cel','zrodlo_strony'],tryb_kalkulatora:['tryb'],klik_partner:['zrodlo'],ocena:['wartosc'],lista_oczekujacych_zapis:[],kalkulator_wynik:['karta_id','produkt','m2'],klik_wycena:['karta_id','produkt','zrodlo','utm_campaign']};
-var LEJEK={klik_cta:1,formularz_otwarty:1,formularz_wyslany:1,klik_wycena:1},ZRODLA=/^(karta|kalkulator|wynik|pasek|lista|kontakt|inne)$/;
+var LEJEK={klik_cta:1,formularz_otwarty:1,formularz_wyslany:1,klik_wycena:1},ZRODLA=/^(karta|kalkulator|wynik|pasek|lista|kontakt|archiday|inne)$/;
 var ZLE=/@|\d{2}\s*-\s*\d{3}|ZP\/|WY\/|BZQ|ZGL-|:\/\/|\d{6}/i;
 var WRAZLIWE=/^(sprawa|kod|kod_pocztowy|email|mail|tel|telefon|imie|nazwisko|numer|nr|zp)$/i;
 var stan=null,zaladowany=false;
@@ -4080,6 +4085,7 @@ try{var X=W.XMLHttpRequest.prototype,xo=X.open,xs=X.send;X.open=function(m,u){th
 [W.HTMLImageElement,W.HTMLScriptElement,W.HTMLIFrameElement].forEach(function(K){try{var d=Object.getOwnPropertyDescriptor(K.prototype,'src');Object.defineProperty(K.prototype,'src',{configurable:true,get:d.get,set:function(v){if(zly(v))return;d.set.call(this,v);}});}catch(e){}});
 try{var sa=W.Element.prototype.setAttribute;W.Element.prototype.setAttribute=function(n,v){if(/^src$/i.test(String(n))&&zly(v))return;return sa.apply(this,arguments);};}catch(e){}}
 function decyzja(d){ukryj();zapisz(d);stan=d;if(d==='tak')wlacz();else{var byl=zaladowany;if(byl)blokada();wycofaj();if(byl){try{location.reload();}catch(e){}}else dymek();}}
+try{var KQ=new URLSearchParams(location.search);if(KQ.get('utm_source')==='archiday'&&KQ.get('utm_campaign')==='archiday2026')W.sessionStorage.setItem('reduks_kanal_wejscia','archiday');}catch(e){}
 if(!AKTYWNE)return;
 gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 D.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var z=t.closest('[data-zgoda]');if(z){decyzja(z.getAttribute('data-zgoda'));return;}
