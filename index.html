@@ -2675,7 +2675,7 @@ function ilMiara() {
   return { kl: kl, et: String(m.etykieta || '').replace(/\s*\*\s*$/, ''), pod: String(m.podpowiedz || ''), jm: IL_JM.includes(m.jednostka) ? m.jednostka : '', wybor: KONFIG_Z_ADRESU && wybor.length ? ['m2'] : wybor };
 }
 function ilZeSciezki() {
-  const c = [st.wapno && st.wapno.m2, !faqK && typeof st.ans.m2 === 'number' ? st.ans.m2 : null, KALK_Z_ADRESU && faqK === KARTA_Z_ADRESU ? KALK_Z_ADRESU.m2 : null, KONFIG_Z_ADRESU ? KONFIG_Z_ADRESU.m2 : null, !faqK && ROZ_Z_ADRESU && rozObszarPasuje() ? ROZ_Z_ADRESU.m2 : null];
+  const c = [st.wapno && st.wapno.m2, !faqK && typeof st.ans.m2 === 'number' ? st.ans.m2 : null, kalkKontekst() ? KALK_Z_ADRESU.m2 : null, KONFIG_Z_ADRESU ? KONFIG_Z_ADRESU.m2 : null, !faqK && ROZ_Z_ADRESU && rozObszarPasuje() ? ROZ_Z_ADRESU.m2 : null];
   for (const v of c) if (typeof v === 'number' && v > 0 && v <= 100000) return v;
   return null;
 }
@@ -3344,13 +3344,14 @@ const KALK_JEDN = { worek: ['worek', 'worki', 'worków'], opakowanie: ['opakowan
 const kalkOdm = (n, f) => n === 1 ? f[0] : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? f[1] : f[2]);
 const LEJEK_Z = (v => /^(karta|kalkulator)$/.test(v) ? v : '')(ADRES.get('z') || '');
 const KALK_NAZWY = { GLINA_TYNK_PODKLADOWY: 'tynk gliniany podkładowy', GLINA_TYNK_UNIWERSALNY: 'tynk gliniany uniwersalny', GLINA_TYNK_GLADZ: 'tynk gliniany wykończeniowy (gładź)', GLINA_KLEJ: 'klej gliniany' };
-const KALK_Z_ADRESU = (() => { if (!KARTA_Z_ADRESU || ADRES.get('f') !== 'wycena') return null;
+const KALK_Z_ADRESU = (() => { if (ADRES.get('f') !== 'wycena') return null;
   const p = ADRES.get('p') || '', n = v => { const s = String(v || ''); if (!/^\d{1,7}([.,]\d{1,3})?$/.test(s)) return NaN; const x = Number(s.replace(',', '.')); return isFinite(x) ? x : NaN; }, m = n(ADRES.get('m')), g = n(ADRES.get('g'));
   if (!Object.prototype.hasOwnProperty.call(KALK_NAZWY, p)) return null;
   const kg = n(ADRES.get('kg'));
   const wo = /^\d{1,6}$/.test(ADRES.get('w') || '') ? Number(ADRES.get('w')) : NaN, j = KALK_JEDN[ADRES.get('j') || ''] ? ADRES.get('j') : '';
   return { p: p, m2: m > 0 && m <= 10000 ? m : null, g: g > 0 && g <= 200 ? g : null, kg: kg > 0 && kg <= 1000000 ? kg : null, w: j && wo > 0 && wo <= 100000 ? wo : null, j: j }; })();
-const kalkOpis = () => KALK_Z_ADRESU && faqK === KARTA_Z_ADRESU ? 'Z kalkulatora: ' + KALK_NAZWY[KALK_Z_ADRESU.p] + (KALK_Z_ADRESU.m2 ? ', ' + ilPl(KALK_Z_ADRESU.m2) + ' m²' : '') + (KALK_Z_ADRESU.g ? ', grubość ' + ilPl(KALK_Z_ADRESU.g) + ' mm' : '') + (KALK_Z_ADRESU.kg ? ', sucha masa ok. ' + ilPl(KALK_Z_ADRESU.kg) + ' kg (obliczenie orientacyjne)' : '') + (KALK_Z_ADRESU.w ? ', wynik: ' + KALK_Z_ADRESU.w + ' ' + kalkOdm(KALK_Z_ADRESU.w, KALK_JEDN[KALK_Z_ADRESU.j]) : '') + '.' : '';
+const kalkKontekst = () => !!KALK_Z_ADRESU && (KARTA_Z_ADRESU ? faqK === KARTA_Z_ADRESU : !faqK && !!nzStan);
+const kalkOpis = () => kalkKontekst() ? 'Z kalkulatora: ' + KALK_NAZWY[KALK_Z_ADRESU.p] + (KALK_Z_ADRESU.m2 ? ', ' + ilPl(KALK_Z_ADRESU.m2) + ' m²' : '') + (KALK_Z_ADRESU.g ? ', grubość ' + ilPl(KALK_Z_ADRESU.g) + ' mm' : '') + (KALK_Z_ADRESU.kg ? ', sucha masa ok. ' + ilPl(KALK_Z_ADRESU.kg) + ' kg (obliczenie orientacyjne)' : '') + (KALK_Z_ADRESU.w ? ', wynik: ' + KALK_Z_ADRESU.w + ' ' + kalkOdm(KALK_Z_ADRESU.w, KALK_JEDN[KALK_Z_ADRESU.j]) : '') + '.' : '';
 function faqOtworzZAdresu() {
   if (!KARTA_Z_ADRESU) return false;
   const gi = FAQ_GR.findIndex(G => G.pg.some(P => P.k.some(k => k.id === KARTA_Z_ADRESU))); if (gi < 0) return false;
@@ -4002,6 +4003,8 @@ faqRender();
 render();
 faqOtworzZAdresu();
 if (KARTA_Z_ADRESU && (ADRES.get('f') === 'wycena' || ROZW_Z_ADRESU.length) && BANK_ID[KARTA_Z_ADRESU]) { lejekZr = LEJEK_Z || 'inne'; kontaktZeruj(); if (BANK_ID[KARTA_Z_ADRESU].mat === 1) uslugi.add('mat'); faqK = KARTA_Z_ADRESU; faqTryb = 'pelna'; render();
+  requestAnimationFrame(() => { const v = document.getElementById('view'); if (v) v.scrollIntoView({ block: 'start' }); }); }
+else if (!KARTA_Z_ADRESU && ADRES.get('f') === 'wycena' && KALK_Z_ADRESU) { lejekZr = LEJEK_Z || 'inne'; nzStart(''); nzStan.tekst = kalkOpis(); render();
   requestAnimationFrame(() => { const v = document.getElementById('view'); if (v) v.scrollIntoView({ block: 'start' }); }); }
 else if (!KARTA_Z_ADRESU && ADRES.get('f') === 'kontakt') { lejekZr = 'kontakt'; nzStart('');
   requestAnimationFrame(() => { const v = document.getElementById('view'); if (v) v.scrollIntoView({ block: 'start' }); }); }
