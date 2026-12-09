@@ -69,8 +69,9 @@ p.appendChild(D.createTextNode(' (z Przewodnika)'));var b=el('button','kalk-zmie
 b.addEventListener('click',function(){mIn.value=fm(mStala);mStala=NaN;p.parentNode.replaceChild(mPole,p);mIn.focus();licz2();});
 mPole.parentNode.replaceChild(p,mPole);}
 mTekst();
+if(!PK&&(mStala>0||U.get('system'))){var pd=el('p','kalk-pom','Wybierz produkt z listy poniżej, a policzymy ilość.');pd.id='kalk-podp';brak.appendChild(pd);}
 function stan(){var x=P[sel.value]||null,m2=mStala>0?mStala:liczba(mIn.value),g=liczba(gIn.value);if(m2>MAXM)m2=NaN;return{x:x,m2:m2,g:g,r:x?licz(x,m2,g):null};}
-function wycHref(s){var h=celW+'f=wycena'+(ZR?'':'&z=kalkulator');if(s.x){h+='&p='+encodeURIComponent(s.x.klucz);if(s.m2>0)h+='&m='+String(Math.round(s.m2*100)/100);if(s.g>0&&s.x.typ!=='PLYTA')h+='&g='+String(Math.round(s.g*10)/10);if(s.r&&s.r.kg&&!s.r.zakres&&!(s.r.braki&&s.r.braki.length)&&s.r.kg[0]>0){h+='&kg='+String(Math.round(s.r.kg[0]*10)/10);if(s.r.opk&&!s.x.sprz&&s.r.opk[0]>0)h+='&w='+s.r.opk[0]+'&j='+(s.x.formy[0]==='worek'?'worek':'opakowanie');}if(s.r&&s.r.plyta&&s.r.plyty>0){h+='&w='+s.r.plyty+'&j=plyta';if(s.r.palety>0)h+='&pal='+s.r.palety;}}wyc.setAttribute('href',h);}
+function wycHref(s){var h=celW+'f=wycena'+(ZR?'':'&z=kalkulator');if(s.x){h+='&p='+encodeURIComponent(s.x.klucz);if(s.m2>0)h+='&m='+String(Math.round(s.m2*100)/100);if(s.g>0&&s.x.typ!=='PLYTA')h+='&g='+String(Math.round(s.g*10)/10);if(s.r&&s.r.kg&&!s.r.zakres&&!(s.r.braki&&s.r.braki.length)&&s.r.kg[0]>0){h+='&kg='+String(Math.round(s.r.kg[0]*10)/10);if(s.r.opk&&!s.x.sprz&&s.r.opk[0]>0)h+='&w='+s.r.opk[0]+'&j='+(s.x.formy[0]==='worek'?'worek':'opakowanie');}if(s.r&&s.r.plyta&&s.r.plyty>0){h+='&w='+s.r.plyty+'&j=plyta';if(s.r.palety>0)h+='&pal='+s.r.palety;}}else if(s.m2>0)h+='&m='+String(Math.round(s.m2*100)/100);wyc.setAttribute('href',h);}
 function plyta(x,r,ile,ul,m2){var f=x.formy,PL=['paleta','palety','palet'],PE=['pełna','pełne','pełnych'];
 if(r.braki.indexOf('m2p')>=0){ile.textContent='Ilość: ?';ul.appendChild(el('li','kalk-flaga','Powierzchnia jednej płyty: '+'karta nie podaje — zapytaj nas'+'.'));return;}
 ile.textContent=r.plyty+' '+odm(r.plyty,f);
@@ -79,7 +80,7 @@ if(r.braki.indexOf('szt')>=0){ul.appendChild(el('li','kalk-flaga','Płyt na pale
 var t='Palety: '+r.palety+' '+odm(r.palety,PL)+' (pełna paleta: '+x.szt.w+' '+odm(x.szt.w,f)+(x.m2pal?' = '+fm2(x.m2pal.w)+' m²':'')+(x.szt.log?' (dostawa w Polsce — ograniczenie transportu)':zr(x.szt.s))+')';
 if(r.reszta>0)t+=r.pelne>0?' — '+r.pelne+' '+odm(r.pelne,PE)+' + '+r.reszta+' '+odm(r.reszta,f):' — niepełna: '+r.reszta+' z '+x.szt.w+' płyt';
 ul.appendChild(el('li','',t+'.'));}
-function licz2(){var s=stan(),x=s.x,r=s.r;wycHref(s);out.textContent='';zas.textContent='';
+function licz2(){var s=stan(),x=s.x,r=s.r;wycHref(s);var pdp=D.getElementById('kalk-podp');if(pdp)pdp.hidden=!!x;out.textContent='';zas.textContent='';
 var PLY=!!(x&&x.typ==='PLYTA');gPole.hidden=PLY;
 gPom.textContent=PLY?'':x?(x.gmin&&x.gmax?'Karta podaje '+fm(x.gmin.w)+'–'+fm(x.gmax.w)+' mm'+zr(x.gmax.s)+'. Puste pole = wynik dla całego zakresu.':'Grubość: '+'karta nie podaje — zapytaj nas'+'.'):'';
 if(!x){out.appendChild(el('p','','Wybierz produkt.'));return s;}
