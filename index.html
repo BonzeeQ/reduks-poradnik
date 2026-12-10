@@ -3375,7 +3375,7 @@ const KALK_JEDN = { worek: ['worek', 'worki', 'worków'], opakowanie: ['opakowan
 const KALK_PALETY = ['paleta', 'palety', 'palet'];
 const kalkOdm = (n, f) => n === 1 ? f[0] : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? f[1] : f[2]);
 const LEJEK_Z = (v => /^(karta|kalkulator)$/.test(v) ? v : '')(ADRES.get('z') || '');
-const KALK_NAZWY = {"GLINA_TYNK_PODKLADOWY": "tynk gliniany podkładowy Schleusner", "GLINA_TYNK_UNIWERSALNY": "tynk gliniany uniwersalny Schleusner", "GLINA_TYNK_GLADZ": "tynk gliniany wykończeniowy (gładź) Schleusner", "GLINA_KLEJ": "klej gliniany Schleusner", "PLYTA_GK_10": "płyta gliniano-konopna Schleusner 10 mm", "PLYTA_GK_14": "płyta gliniano-konopna Schleusner 14 mm", "PLYTA_GK_22": "płyta gliniano-konopna Schleusner 22 mm"};
+const KALK_NAZWY = {"GLINA_TYNK_PODKLADOWY": "tynk gliniany podkładowy Schleusner", "GLINA_TYNK_UNIWERSALNY": "tynk gliniany uniwersalny Schleusner", "GLINA_TYNK_GLADZ": "tynk gliniany wykończeniowy (gładź) Schleusner", "GLINA_KLEJ": "klej gliniany Schleusner", "PLYTA_GK_14": "płyta gliniano-konopna Schleusner 14 mm", "PLYTA_GK_22": "płyta gliniano-konopna Schleusner 22 mm", "DESKA_PW": "deska na pióro i wpust (Rauhspund)"};
 const KALK_SYSTEMY = ['T4', 'T5', 'T6'];
 const KALK_Z_ADRESU = (() => { if (ADRES.get('f') !== 'wycena') return null;
   const sys = KALK_SYSTEMY.indexOf(ADRES.get('system') || '') >= 0 ? ADRES.get('system') : '';
