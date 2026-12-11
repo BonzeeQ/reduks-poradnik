@@ -3378,7 +3378,7 @@ const KARTA_Z_ADRESU = (() => { const id = ADRES.get('k') || '';
 const KALK_JEDN = { worek: ['worek', 'worki', 'worków'], opakowanie: ['opakowanie', 'opakowania', 'opakowań'], plyta: ['płyta', 'płyty', 'płyt'] };
 const KALK_PALETY = ['paleta', 'palety', 'palet'];
 const kalkOdm = (n, f) => n === 1 ? f[0] : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? f[1] : f[2]);
-const LEJEK_Z = (v => /^(karta|kalkulator)$/.test(v) ? v : '')(ADRES.get('z') || '');
+const LEJEK_Z = (v => /^(karta|kalkulator|energia)$/.test(v) ? v : '')(ADRES.get('z') || '');
 const KALK_NAZWY = {"GLINA_TYNK_PODKLADOWY": "tynk gliniany podkładowy Schleusner", "GLINA_TYNK_UNIWERSALNY": "tynk gliniany uniwersalny Schleusner", "GLINA_TYNK_GLADZ": "tynk gliniany wykończeniowy (gładź) Schleusner", "GLINA_KLEJ": "klej gliniany Schleusner", "PLYTA_GK_14": "płyta gliniano-konopna Schleusner 14 mm", "PLYTA_GK_22": "płyta gliniano-konopna Schleusner 22 mm", "DESKA_PW": "deska na pióro i wpust (Rauhspund)"};
 const KALK_SYSTEMY = ['T4', 'T5', 'T6'];
 const KALK_Z_ADRESU = (() => { if (ADRES.get('f') !== 'wycena') return null;
@@ -4216,7 +4216,7 @@ if (KARTA_Z_ADRESU && (ADRES.get('f') === 'wycena' || ROZW_Z_ADRESU.length) && B
   requestAnimationFrame(() => { const v = document.getElementById('view'); if (v) v.scrollIntoView({ block: 'start' }); }); }
 else if (!KARTA_Z_ADRESU && ADRES.get('f') === 'wycena' && KALK_Z_ADRESU) { lejekZr = LEJEK_Z || 'inne'; nzStart(''); nzStan.tekst = kalkOpis(); render();
   requestAnimationFrame(() => { const v = document.getElementById('view'); if (v) v.scrollIntoView({ block: 'start' }); }); }
-else if (!KARTA_Z_ADRESU && ADRES.get('f') === 'kontakt') { lejekZr = 'kontakt'; nzStart('');
+else if (!KARTA_Z_ADRESU && ADRES.get('f') === 'kontakt') { lejekZr = LEJEK_Z === 'energia' ? 'energia' : 'kontakt'; nzStart('');
   requestAnimationFrame(() => { const v = document.getElementById('view'); if (v) v.scrollIntoView({ block: 'start' }); }); }
 fpKopiaPokaz();
 wmStart();
@@ -4229,7 +4229,7 @@ var RAMKA=(function(){try{return W.self!==W.top;}catch(e){return true;}})(),KONT
 var AKTYWNE=location.protocol==='https:';
 var POL='https://poradnik.reduks.pl/polityka-prywatnosci.html#statystyki',TEKST='Ciasteczko? Za Twoją zgodą zewnętrzne narzędzie statystyczne policzy, z których części poradnika korzystasz. Dzięki temu dopracujemy funkcje i będziemy precyzyjniej odpowiadać na Twoje pytania. Bez reklam. Kto i jak liczy: ',KROTKI='Ciasteczko? Za Twoją zgodą narzędzie statystyczne pomoże nam precyzyjniej odpowiadać na Twoje pytania. Bez reklam. Szczegóły: ',DYMEK='Nic nie szkodzi, więcej dla nas :)';
 var PARAMY={krok_1_klik:['grupa','kraina'],region_wybrany:['region'],problem_wybrany:['obszar','problem'],krok:['numer_kroku','nazwa_kroku'],krok_wstecz:['z_kroku','krok_nr'],wynik_pokazany:['id_karty','karta_id','typ'],klik_kalkulator:['zrodlo','karta_id','produkt'],klik_slownik:['zrodlo','karta_id'],haslo_otwarte:['id_hasla'],faq_otwarte:['grupa','id_pytania','karta_id'],nie_znalazlem:['id_ekranu','obszar','karta_id'],formularz_otwarty:['karta_id','zrodlo','utm_campaign'],formularz_wyslany:['wynik','karta_id','region','zrodlo','utm_campaign'],klik_sklep:['karta_id','produkt'],klik_cta:['karta_id','miejsce','zrodlo','utm_campaign'],nie_znalazlem_wyslane:['z_kontaktem','obszar','karta_id'],klik_nav:['cel','zrodlo_strony'],tryb_kalkulatora:['tryb'],klik_partner:['zrodlo'],ocena:['wartosc'],lista_oczekujacych_zapis:[],kalkulator_wynik:['karta_id','produkt','m2'],klik_wycena:['karta_id','produkt','zrodlo','utm_campaign']};
-var LEJEK={klik_cta:1,formularz_otwarty:1,formularz_wyslany:1,klik_wycena:1},ZRODLA=/^(karta|kalkulator|wynik|pasek|lista|kontakt|archiday|inne)$/;
+var LEJEK={klik_cta:1,formularz_otwarty:1,formularz_wyslany:1,klik_wycena:1},ZRODLA=/^(karta|kalkulator|wynik|pasek|lista|kontakt|archiday|energia|inne)$/;
 var ZLE=/@|\d{2}\s*-\s*\d{3}|ZP\/|WY\/|BZQ|ZGL-|:\/\/|\d{6}|(?:\d[._-]?){9}/i;
 var WRAZLIWE=/^(sprawa|kod|kod_pocztowy|email|mail|tel|telefon|imie|nazwisko|numer|nr|zp)$/i;
 var stan=null,zaladowany=false;
