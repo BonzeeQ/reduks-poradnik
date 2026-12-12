@@ -20,11 +20,13 @@ Każda strona pytania zawiera krótką odpowiedź i wskazanie, kiedy przerwać p
 - [Jak rozpoznać i usunąć przyczynę zawilgocenia ściany?](https://poradnik.reduks.pl/pytania/jak-rozpoznac-i-usunac-przyczyne-zawilgocenia-sciany.html): Naprawiam
 - [Czy iniekcja jest odpowiednia do zawilgoconego muru?](https://poradnik.reduks.pl/pytania/czy-iniekcja-jest-odpowiednia-do-zawilgoconego-muru.html): Naprawiam
 - [Jak postępować przy pleśni, grzybie i zapachu stęchlizny?](https://poradnik.reduks.pl/pytania/jak-postepowac-przy-plesni-grzybie-i-zapachu-stechlizny.html): Naprawiam
+- [Mam wilgotny stary dom — ocieplać?](https://poradnik.reduks.pl/pytania/mam-wilgotny-stary-dom-czy-ocieplac.html): Naprawiam
 - [Jak uszczelnić szczeliny między balami?](https://poradnik.reduks.pl/pytania/jak-uszczelnic-szczeliny-miedzy-balami.html): Naprawiam
 - [Jak dobrać ocieplenie do starego domu?](https://poradnik.reduks.pl/pytania/jak-dobrac-ocieplenie-do-starego-domu.html): Ocieplam / ogrzewam
 - [Czy istniejące lub planowane ocieplenie EPS jest odpowiednie?](https://poradnik.reduks.pl/pytania/czy-ocieplenie-eps-jest-odpowiednie.html): Ocieplam / ogrzewam
 - [Mur pruski: jak ocieplić od wewnątrz, żeby nie było punktu rosy i pleśni?](https://poradnik.reduks.pl/pytania/mur-pruski-jak-ocieplic-od-wewnatrz.html): Ocieplam / ogrzewam
 - [Płyty z włókna drzewnego, lekka glina, konopie — co jest kapilarnie aktywne?](https://poradnik.reduks.pl/pytania/co-jest-kapilarnie-aktywne-wlokno-drzewne-lekka-glina-konopie.html): Ocieplam / ogrzewam
+- [Od czego zacząć: dach, strop nad piwnicą czy elewacja? Ocieplenie czy okna?](https://poradnik.reduks.pl/pytania/od-czego-zaczac-dach-strop-nad-piwnica-czy-elewacja.html): Ocieplam / ogrzewam
 - [Czy zabytkowy dom można ocieplić od zewnątrz?](https://poradnik.reduks.pl/pytania/czy-zabytkowy-dom-mozna-ocieplic-od-zewnatrz.html): Ocieplam / ogrzewam
 - [Czy grubszy mur lepiej trzyma ciepło?](https://poradnik.reduks.pl/pytania/czy-grubszy-mur-lepiej-trzyma-cieplo.html): Ocieplam / ogrzewam
 - [Czy ściana z gliny izoluje lepiej niż kamienna?](https://poradnik.reduks.pl/pytania/czy-sciana-z-gliny-izoluje-lepiej-niz-kamienna.html): Ocieplam / ogrzewam
