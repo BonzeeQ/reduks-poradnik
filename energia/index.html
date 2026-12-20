@@ -70,21 +70,50 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--brand)}
     if(pierwszy){pierwszy.focus();return false;}
     return true;
   }
-  f.addEventListener('change',function(ev){var x=ev.target;if(x&&x.name&&x.tagName==='SELECT'&&x.value)blad(x.name,'');});
+  var wersja=0, limit=null;
+  function uniewaznij(){
+    wersja++;
+    clearTimeout(limit);
+    wynik.innerHTML='';
+    stan.textContent='';
+    wynik.removeAttribute('aria-busy');
+  }
+  function edycja(ev){
+    var x=ev.target;
+    if(!x||!x.name)return;
+    uniewaznij();
+    blad(x.name,'');
+  }
+  f.addEventListener('input',edycja);
+  f.addEventListener('change',edycja);
+  f.addEventListener('reset',uniewaznij);
+  window.addEventListener('pageshow',function(ev){if(ev.persisted)uniewaznij();});
   f.addEventListener('submit',function(ev){
     ev.preventDefault();
-    if(!sprawdz()){wynik.innerHTML='';return;}
+    uniewaznij();
+    if(!sprawdz())return;
     var o={typ:'energia',element:'sciana'};PYT.forEach(function(n){o[n]=f.elements[n].value;});o.grubosc_cm=f.elements.grubosc_cm.value.trim();
     if(!ENDPOINT){awaria();return;}
+    var numer=wersja;
     stan.textContent='Liczymy…';
+    wynik.setAttribute('aria-busy','true');
+    function bladPolaczenia(){
+      if(numer!==wersja)return;
+      uniewaznij();
+      awaria();
+    }
+    limit=setTimeout(bladPolaczenia,30*1000);
     fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)})
-      .then(function(r){return r.text();}).then(function(t){var j=null;try{j=JSON.parse(t);}catch(er){}stan.textContent='';
-        if(j&&j.ok&&typeof j.html==='string'){wynik.innerHTML=j.html;return;}
-        if(j&&j.pola&&typeof j.pola==='object'){Object.keys(j.pola).forEach(function(n){if(f.elements[n])blad(n,String(j.pola[n]));});wynik.innerHTML='';return;}
+      .then(function(r){if(r.ok===false)throw Error('HTTP');return r.text();}).then(function(t){
+        if(numer!==wersja)return;
+        uniewaznij();
+        var j=null;try{j=JSON.parse(t);}catch(er){}
+        if(j&&j.ok&&typeof j.html==='string'&&j.html.trim()){wynik.innerHTML=j.html;return;}
+        if(j&&j.pola&&typeof j.pola==='object'&&Object.keys(j.pola).length){Object.keys(j.pola).forEach(function(n){if(f.elements[n])blad(n,String(j.pola[n]));});return;}
         awaria();})
-      .catch(function(){stan.textContent='';awaria();});
+      .catch(bladPolaczenia);
   });
 })();
 </script>
-<footer class="stopka" data-stopka-tylko-silnik><p class="silnik" data-stopka-silnik data-build="1f074a8">Odpowiedzi opieramy na sprawdzonych źródłach z podaniem odniesienia. Strona pracuje na silniku Heritu — wersja Early Access (1f074a8). Mogą pojawić się drobne nieścisłości.</p></footer></body>
+<footer class="stopka" data-stopka-tylko-silnik><p class="silnik" data-stopka-silnik data-build="4b0b13c">Odpowiedzi opieramy na sprawdzonych źródłach z podaniem odniesienia. Strona pracuje na silniku Heritu — wersja Early Access (4b0b13c). Mogą pojawić się drobne nieścisłości.</p></footer></body>
 </html>
