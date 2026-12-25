@@ -17,6 +17,8 @@ label{font-size:15px;font-weight:600}
 label small{display:block;font-weight:400;font-size:13px;color:var(--slaby)}
 select,input{font:inherit;padding:8px;border:1px solid var(--ramka);border-radius:6px;background:#fff;color:var(--tekst);min-width:0;margin-top:4px}
 [aria-invalid="true"]{border:2px solid var(--czer)}
+input:disabled{background:#eeeae4;color:var(--slaby);border-style:dashed;cursor:not-allowed}
+.wylaczone label{color:var(--slaby)}
 .blad{color:var(--czer);font-size:14px;font-weight:600;margin:4px 0 0}
 .blad:empty{display:none}
 .wyslij{grid-column:1/-1}
@@ -43,8 +45,9 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--brand)}
 <form id="wej" novalidate>
 <div class="pole" id="p-material"><label for="f-material">Z czego jest ściana?</label><select id="f-material" name="material" required aria-describedby="b-material"><option value="">— wybierz —</option><option value="cegla_pelna">cegła pełna</option><option value="kamien">kamień</option><option value="kamien_cegla">kamień z cegłą</option><option value="szachulec">szachulec (szkielet drewniany wypełniony gliną)</option><option value="mur_pruski">mur pruski (szkielet drewniany wypełniony cegłą)</option><option value="drewno_zrab">drewno — bale / zrąb</option><option value="przyslup">dom przysłupowy</option><option value="pustak_bloczek">pustak lub bloczek (budynek powojenny)</option><option value="inny">inny</option><option value="nie_wiem">nie wiem</option></select><p class="blad" id="b-material" aria-live="polite"></p></div>
 <div class="pole" id="p-grubosc_sciany"><label for="f-grubosc_sciany">Jaka jest grubość ściany? <small>Zmierz w ościeżu drzwi lub okna, razem z tynkiem.</small></label><select id="f-grubosc_sciany" name="grubosc_sciany" required aria-describedby="b-grubosc_sciany"><option value="">— wybierz —</option><option value="do30">do 30 cm</option><option value="30-45">30–45 cm</option><option value="45-60">45–60 cm</option><option value="ponad60">ponad 60 cm</option><option value="nie_wiem">nie wiem</option></select><p class="blad" id="b-grubosc_sciany" aria-live="polite"></p></div>
-<div class="pole" id="p-wilgoc"><label for="f-wilgoc">Czy ściana jest sucha?</label><select id="f-wilgoc" name="wilgoc" required aria-describedby="b-wilgoc"><option value="">— wybierz —</option><option value="suchy">tak, sucha (bez plam, wykwitów, odpadającego tynku)</option><option value="zawilgocony">widać wilgoć, plamy lub wykwity, zwłaszcza na dole</option><option value="plesn_okna">pleśń tylko przy oknach lub w narożnikach</option><option value="nie_wiem">nie wiem</option></select><p class="blad" id="b-wilgoc" aria-live="polite"></p></div>
-<div class="pole" id="p-strona"><label for="f-strona">Ocieplenie od której strony?</label><select id="f-strona" name="strona" required aria-describedby="b-strona"><option value="">— wybierz —</option><option value="wew">od środka</option><option value="zew">od zewnątrz</option></select><p class="blad" id="b-strona" aria-live="polite"></p></div>
+<div class="pole" id="p-wilgoc"><label for="f-wilgoc">Czy ściana jest sucha?</label><select id="f-wilgoc" name="wilgoc" required aria-describedby="b-wilgoc"><option value="">— wybierz —</option><option value="suchy">tak, sucha (bez plam, wykwitów, odpadającego tynku)</option><option value="zawilgocony">widać wilgoć, plamy lub wykwity, zwłaszcza na dole</option><option value="plesn_okna">pleśń tylko przy oknach lub w narożnikach</option><option value="rosa">ściana czasem się poci (rosa na powierzchni, potem wysycha)</option><option value="nie_wiem">nie wiem</option></select><p class="blad" id="b-wilgoc" aria-live="polite"></p></div>
+<div class="pole" id="p-ocieplona"><label for="f-ocieplona">Czy ściana jest już ocieplona?</label><select id="f-ocieplona" name="ocieplona" required aria-describedby="b-ocieplona"><option value="">— wybierz —</option><option value="nie">nie</option><option value="tak">tak</option><option value="nie_wiem">nie wiem</option></select><p class="blad" id="b-ocieplona" aria-live="polite"></p></div>
+<div class="pole" id="p-strona"><label for="f-strona">Ocieplenie od której strony?</label><select id="f-strona" name="strona" required aria-describedby="b-strona"><option value="">— wybierz —</option><option value="wew">od środka</option><option value="zew">od zewnątrz</option><option value="brak">bez ocieplenia</option></select><p class="blad" id="b-strona" aria-live="polite"></p></div>
 <div class="pole" id="p-inwentarskie"><label for="f-inwentarskie">Czy trzymano tu kiedyś zwierzęta? <small>Na przykład obora, stajnia, chlew.</small></label><select id="f-inwentarskie" name="inwentarskie" required aria-describedby="b-inwentarskie"><option value="">— wybierz —</option><option value="nie">nie</option><option value="tak">tak</option><option value="nie_wiem">nie wiem</option></select><p class="blad" id="b-inwentarskie" aria-live="polite"></p></div>
 <div class="pole" id="p-ochrona"><label for="f-ochrona">Czy dom jest pod ochroną konserwatora zabytków?</label><select id="f-ochrona" name="ochrona" required aria-describedby="b-ochrona"><option value="">— wybierz —</option><option value="nie">nie</option><option value="tak">tak</option><option value="nie_wiem">nie wiem</option></select><p class="blad" id="b-ochrona" aria-live="polite"></p></div>
 <div class="pole" id="p-deszcz"><label for="f-deszcz">Czy ściana jest osłonięta przed deszczem (tynk, okap)?</label><select id="f-deszcz" name="deszcz" required aria-describedby="b-deszcz"><option value="">— wybierz —</option><option value="tak">tak</option><option value="nie">nie</option><option value="nie_wiem">nie wiem</option></select><p class="blad" id="b-deszcz" aria-live="polite"></p></div>
@@ -57,7 +60,7 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--brand)}
 <script>
 (function(){
   var ENDPOINT="https://script.google.com/macros/s/AKfycbzMYMgPXGESku_VvYItB4NF3mu3_gkmgmhlWQYr1zB5xK64dWF1iG47yRoN1mManZd8nA/exec", KONSULTACJA="https://poradnik.reduks.pl/?f=kontakt&z=energia";
-  var PYT=["material","grubosc_sciany","wilgoc","strona","inwentarskie","ochrona","deszcz"];
+  var PYT=["material","grubosc_sciany","wilgoc","ocieplona","strona","inwentarskie","ochrona","deszcz"];
   var f=document.getElementById('wej'), wynik=document.getElementById('wynik'), stan=document.getElementById('stan');
   function blad(n,t){var e=document.getElementById('b-'+n),x=f.elements[n];if(e)e.textContent=t||'';if(x){if(t)x.setAttribute('aria-invalid','true');else x.removeAttribute('aria-invalid');}}
   function awaria(){wynik.innerHTML='<article class="karta" data-stan="AWARIA"><p class="komunikat"><strong>Nie udało się teraz policzyć szacunku.</strong></p><p>Spróbuj ponownie za chwilę albo zapytaj nas o oględziny.</p><p><a class="btn" href="'+KONSULTACJA+'">Zapytaj o oględziny</a></p></article>';}
@@ -65,11 +68,12 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--brand)}
   function sprawdz(){
     var pierwszy=null;
     PYT.forEach(function(n){var pusty=!f.elements[n].value;blad(n,pusty?'Wybierz odpowiedź.':'');if(pusty&&!pierwszy)pierwszy=f.elements[n];});
-    var g=f.elements.grubosc_cm.value.trim(), zla=!!g&&!grOk(g);
+    var g=f.elements.grubosc_cm.value.trim(), zla=!!g&&!grOk(g)&&f.elements.strona.value!=='brak';
     blad('grubosc_cm',zla?'Podaj liczbę od 1 do 20 albo zostaw puste.':'');if(zla&&!pierwszy)pierwszy=f.elements.grubosc_cm;
     if(pierwszy){pierwszy.focus();return false;}
     return true;
   }
+  function grubPole(){var b=f.elements.strona.value==='brak',x=f.elements.grubosc_cm;x.disabled=b;document.getElementById('p-grubosc_cm').classList.toggle('wylaczone',b);if(b)blad('grubosc_cm','');}
   var wersja=0, limit=null;
   function uniewaznij(){
     wersja++;
@@ -83,16 +87,18 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--brand)}
     if(!x||!x.name)return;
     uniewaznij();
     blad(x.name,'');
+    if(x.name==='strona')grubPole();
   }
   f.addEventListener('input',edycja);
   f.addEventListener('change',edycja);
-  f.addEventListener('reset',uniewaznij);
-  window.addEventListener('pageshow',function(ev){if(ev.persisted)uniewaznij();});
+  f.addEventListener('reset',function(){uniewaznij();setTimeout(grubPole,0);});
+  window.addEventListener('pageshow',function(ev){if(ev.persisted)uniewaznij();grubPole();});
+  grubPole();
   f.addEventListener('submit',function(ev){
     ev.preventDefault();
     uniewaznij();
     if(!sprawdz())return;
-    var o={typ:'energia',element:'sciana'};PYT.forEach(function(n){o[n]=f.elements[n].value;});o.grubosc_cm=f.elements.grubosc_cm.value.trim();
+    var o={typ:'energia',element:'sciana'};PYT.forEach(function(n){o[n]=f.elements[n].value;});o.grubosc_cm=f.elements.grubosc_cm.disabled?'':f.elements.grubosc_cm.value.trim();
     if(!ENDPOINT){awaria();return;}
     var numer=wersja;
     stan.textContent='Liczymy…';
@@ -115,5 +121,5 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--brand)}
   });
 })();
 </script>
-<footer class="stopka" data-stopka-tylko-silnik><p class="silnik" data-stopka-silnik data-build="4b0b13c">Odpowiedzi opieramy na sprawdzonych źródłach z podaniem odniesienia. Strona pracuje na silniku Heritu — wersja Early Access (4b0b13c). Mogą pojawić się drobne nieścisłości.</p></footer></body>
+<footer class="stopka" data-stopka-tylko-silnik><p class="silnik" data-stopka-silnik data-build="e9da111">Odpowiedzi opieramy na sprawdzonych źródłach z podaniem odniesienia. Strona pracuje na silniku Heritu — wersja Early Access (e9da111). Mogą pojawić się drobne nieścisłości.</p></footer></body>
 </html>
