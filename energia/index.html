@@ -55,15 +55,25 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--brand)}
 <div class="wyslij"><button type="submit">Pokaż szacunek</button> <span id="stan" class="uw" aria-live="polite"></span></div>
 </form>
 <section id="wynik" aria-live="polite"></section>
+<template id="k-ROSA-wew"><article class="karta k-zolt" data-stan="NAJPIERW_ROSA"><header><h3>Ocieplenie ściany od środka</h3><span class="ryzyko r-zolt">Wymaga oceny na miejscu</span></header><p class="komunikat"><strong>Para wodna z powietrza może skraplać się na chłodnej powierzchni ściany.</strong> Zwróć uwagę, kiedy i gdzie pojawia się wilgoć. Przed podjęciem decyzji o ociepleniu warto sprawdzić temperaturę powierzchni ściany, wilgotność powietrza i działanie wentylacji.</p><p><a class="btn" href="https://poradnik.reduks.pl/?f=kontakt&amp;z=energia">Zapytaj o oględziny</a></p></article></template>
+<template id="k-ROSA-zew"><article class="karta k-zolt" data-stan="NAJPIERW_ROSA"><header><h3>Ocieplenie ściany od zewnątrz</h3><span class="ryzyko r-zolt">Wymaga oceny na miejscu</span></header><p class="komunikat"><strong>Para wodna z powietrza może skraplać się na chłodnej powierzchni ściany.</strong> Zwróć uwagę, kiedy i gdzie pojawia się wilgoć. Przed podjęciem decyzji o ociepleniu warto sprawdzić temperaturę powierzchni ściany, wilgotność powietrza i działanie wentylacji.</p><p><a class="btn" href="https://poradnik.reduks.pl/?f=kontakt&amp;z=energia">Zapytaj o oględziny</a></p></article></template>
+<template id="k-ROSA-brak"><article class="karta k-zolt" data-stan="NAJPIERW_ROSA"><header><h3>Ściana bez ocieplenia</h3><span class="ryzyko r-zolt">Wymaga oceny na miejscu</span></header><p class="komunikat"><strong>Para wodna z powietrza może skraplać się na chłodnej powierzchni ściany.</strong> Zwróć uwagę, kiedy i gdzie pojawia się wilgoć. Przed podjęciem decyzji o ociepleniu warto sprawdzić temperaturę powierzchni ściany, wilgotność powietrza i działanie wentylacji.</p><p><a class="btn" href="https://poradnik.reduks.pl/?f=kontakt&amp;z=energia">Zapytaj o oględziny</a></p></article></template>
+<template id="k-ISTN-wew"><article class="karta k-zolt" data-stan="ISTNIEJACE_OCIEPLENIE"><header><h3>Ocieplenie ściany od środka</h3><span class="ryzyko r-zolt">Bez obliczeń</span></header><p class="komunikat"><strong>Ten szacunek dotyczy ściany bez ocieplenia.</strong> Jeśli ściana jest już ocieplona, wynik byłby zawyżony. Najpierw trzeba ustalić, jakie warstwy już są.</p><p><a class="btn" href="https://poradnik.reduks.pl/?f=kontakt&amp;z=energia">Zapytaj o oględziny</a></p></article></template>
+<template id="k-ISTN-zew"><article class="karta k-zolt" data-stan="ISTNIEJACE_OCIEPLENIE"><header><h3>Ocieplenie ściany od zewnątrz</h3><span class="ryzyko r-zolt">Bez obliczeń</span></header><p class="komunikat"><strong>Ten szacunek dotyczy ściany bez ocieplenia.</strong> Jeśli ściana jest już ocieplona, wynik byłby zawyżony. Najpierw trzeba ustalić, jakie warstwy już są.</p><p><a class="btn" href="https://poradnik.reduks.pl/?f=kontakt&amp;z=energia">Zapytaj o oględziny</a></p></article></template>
+<template id="k-BEZ"><article class="karta k-zolt" data-stan="BEZ_OCIEPLENIA"><header><h3>Ściana bez ocieplenia</h3><span class="ryzyko r-zolt">Bez obliczeń</span></header><p class="komunikat"><strong>Pozostawienie ściany bez dodatkowego ocieplenia może być świadomą decyzją.</strong> Najpierw warto sprawdzić, którędy dom traci najwięcej ciepła. Szacunek liczymy na razie tylko dla ocieplenia od środka ściany z cegły pełnej albo z kamienia, przy grubości ocieplenia od trzech do sześciu centymetrów. Jeśli planujesz takie ocieplenie, wybierz »od środka« i podaj jego grubość w cm.</p><p><a class="btn" href="https://poradnik.reduks.pl/?f=kontakt&amp;z=energia">Zapytaj o oględziny</a></p></article></template>
+<template id="k-DOPISEK"><p class="stopka">Szacunek zakłada ścianę bez ocieplenia.</p></template>
 <p class="uw">Wolisz porozmawiać? <a href="https://poradnik.reduks.pl/?f=kontakt&amp;z=energia">Zapytaj o oględziny</a>.</p>
 </main>
 <script>
 (function(){
   var ENDPOINT="https://script.google.com/macros/s/AKfycbzMYMgPXGESku_VvYItB4NF3mu3_gkmgmhlWQYr1zB5xK64dWF1iG47yRoN1mManZd8nA/exec", KONSULTACJA="https://poradnik.reduks.pl/?f=kontakt&z=energia";
   var PYT=["material","grubosc_sciany","wilgoc","ocieplona","strona","inwentarskie","ochrona","deszcz"];
+  var L={"G4":[],"NAZWA":{"wew":"Ocieplenie ściany od środka","zew":"Ocieplenie ściany od zewnątrz","brak":"Ściana bez ocieplenia"},"DOPISEK_TXT":"Szacunek zakłada ścianę bez ocieplenia."}, FORMAT="Nie udało się policzyć. Spróbuj jeszcze raz. To błąd po naszej stronie, nie w Twoich odpowiedziach. Spróbuj ponownie za kilka minut albo zapytaj nas o oględziny.";
+  function szablon(k){return document.getElementById('k-'+k).innerHTML;}
   var f=document.getElementById('wej'), wynik=document.getElementById('wynik'), stan=document.getElementById('stan');
   function blad(n,t){var e=document.getElementById('b-'+n),x=f.elements[n];if(e)e.textContent=t||'';if(x){if(t)x.setAttribute('aria-invalid','true');else x.removeAttribute('aria-invalid');}}
   function awaria(){wynik.innerHTML='<article class="karta" data-stan="AWARIA"><p class="komunikat"><strong>Nie udało się teraz policzyć szacunku.</strong></p><p>Spróbuj ponownie za chwilę albo zapytaj nas o oględziny.</p><p><a class="btn" href="'+KONSULTACJA+'">Zapytaj o oględziny</a></p></article>';}
+  function karta(stanK,tekst){wynik.innerHTML='<article class="karta" data-stan="'+stanK+'"><p class="komunikat"><strong>'+tekst+'</strong></p><p><a class="btn" href="'+KONSULTACJA+'">Zapytaj o oględziny</a></p></article>';}
   function grOk(g){var x=parseFloat(g.replace(',','.'));return /^\d{1,2}([.,]\d)?$/.test(g)&&x>=1&&x<=20;}
   function sprawdz(){
     var pierwszy=null;
@@ -99,8 +109,18 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--brand)}
     uniewaznij();
     if(!sprawdz())return;
     var o={typ:'energia',element:'sciana'};PYT.forEach(function(n){o[n]=f.elements[n].value;});o.grubosc_cm=f.elements.grubosc_cm.disabled?'':f.elements.grubosc_cm.value.trim();
+    var oc=o.ocieplona,st=o.strona,wil=o.wilgoc;delete o.ocieplona;
+    var sole=o.inwentarskie!=='nie'||L.G4.indexOf(o.material)>=0;
+    var lokalnie=oc!=='nie'||st==='brak'||wil==='rosa', oczek='';
+    if(lokalnie){
+      if(wil!=='suchy'&&wil!=='rosa')oczek='STOP_WILGOC';else if(sole)oczek='STOP_SOLE';
+      if(!oczek){wynik.innerHTML=szablon(wil==='rosa'?'ROSA-'+st:st==='brak'?'BEZ':'ISTN-'+st);return;}
+      if(wil==='rosa')o.wilgoc='suchy';
+      if(st==='brak')o.strona='wew';
+      o.grubosc_cm='';
+    }
     if(!ENDPOINT){awaria();return;}
-    var numer=wersja;
+    var numer=wersja, ponowione=false;
     stan.textContent='Liczymy…';
     wynik.setAttribute('aria-busy','true');
     function bladPolaczenia(){
@@ -109,17 +129,33 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--brand)}
       awaria();
     }
     limit=setTimeout(bladPolaczenia,30*1000);
+    function stanHtml(h){var m=/data-stan="([A-Z_]+)"/.exec(h);return m?m[1]:'';}
+    function wyslij(){
     fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)})
       .then(function(r){if(r.ok===false)throw Error('HTTP');return r.text();}).then(function(t){
         if(numer!==wersja)return;
-        uniewaznij();
         var j=null;try{j=JSON.parse(t);}catch(er){}
-        if(j&&j.ok&&typeof j.html==='string'&&j.html.trim()){wynik.innerHTML=j.html;return;}
+        if(j&&j.ok&&typeof j.html==='string'&&j.html.trim()){
+          var s=stanHtml(j.html);
+          if(!lokalnie&&s==='ISTNIEJACE_OCIEPLENIE'&&!ponowione){ponowione=true;o.ocieplona=oc;wyslij();return;}
+          uniewaznij();
+          if(lokalnie){
+            if(s!==oczek){awaria();return;}
+            wynik.innerHTML=st==='brak'?j.html.split('<h3>'+L.NAZWA.wew+'</h3>').join('<h3>'+L.NAZWA.brak+'</h3>'):j.html;return;
+          }
+          var h=j.html;
+          if(s==='OK'&&h.indexOf(L.DOPISEK_TXT)<0){var i=h.lastIndexOf('</article>');h=i<0?h+szablon('DOPISEK'):h.slice(0,i)+szablon('DOPISEK')+h.slice(i);}
+          wynik.innerHTML=h;return;
+        }
+        uniewaznij();
         if(j&&j.pola&&typeof j.pola==='object'&&Object.keys(j.pola).length){Object.keys(j.pola).forEach(function(n){if(f.elements[n])blad(n,String(j.pola[n]));});return;}
+        if(j&&j.kod==='format'){karta('FORMAT',FORMAT);return;}
         awaria();})
       .catch(bladPolaczenia);
+    }
+    wyslij();
   });
 })();
 </script>
-<footer class="stopka" data-stopka-tylko-silnik><p class="silnik" data-stopka-silnik data-build="e9da111">Odpowiedzi opieramy na sprawdzonych źródłach z podaniem odniesienia. Strona pracuje na silniku Heritu — wersja Early Access (e9da111). Mogą pojawić się drobne nieścisłości.</p></footer></body>
+<footer class="stopka" data-stopka-tylko-silnik><p class="silnik" data-stopka-silnik data-build="a2b8cfa">Odpowiedzi opieramy na sprawdzonych źródłach z podaniem odniesienia. Strona pracuje na silniku Heritu — wersja Early Access (a2b8cfa). Mogą pojawić się drobne nieścisłości.</p></footer></body>
 </html>
