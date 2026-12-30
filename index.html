@@ -113,6 +113,12 @@ a.btn{display:inline-block;text-decoration:none;line-height:24px}
 .box.main{border:2px solid var(--och);background:var(--ochs)}
 .box.bezp{border:2px solid var(--bzl);background:var(--bzb);color:var(--ink)}
 .box.bezp h3{color:var(--bzh)}
+.box.alarm-co{border:2px solid var(--bzl);border-left-width:6px;background:var(--bzb);color:var(--ink);margin:0 0 var(--s3)}
+.box.alarm-co p,.box.alarm-co li{font-size:max(16px,1rem);line-height:1.5;margin:0 0 var(--s1)}
+.box.alarm-co ol{margin:0 0 var(--s1);padding-left:1.4em}
+.box.alarm-co a{font-weight:700}
+.box.alarm-co p.alarm-co-zr{font-size:14px;line-height:1.45;color:var(--mut);margin:var(--s2) 0 0}
+.box.alarm-co p.alarm-co-zr a{font-weight:400;color:inherit;text-decoration:underline}
 .box.svc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2) var(--s3);align-items:center}
 .tag{font-size:13px;color:var(--warn);white-space:nowrap}
 ._x{display:none;margin-top:var(--s2);padding:var(--s2) 10px;border-left:3px solid var(--sky);background:color-mix(in srgb,var(--sky) 8%,transparent);font-size:13px;color:var(--mut)}
@@ -368,7 +374,7 @@ label.chk,.uslugi .chk,.op-form .chk{min-height:44px;align-items:center}
       <a class="kalk-nagl" id="przewodnik-nagl" data-nav="przewodnik" href="https://poradnik.reduks.pl/" aria-current="page">Przewodnik</a>
       <a class="kalk-nagl nagl-pytania" id="pytania-nagl" data-nav="pytania" href="https://poradnik.reduks.pl/pytania/">Pytania i odpowiedzi</a>
       <a class="kalk-nagl" id="kalk-nagl" data-kalk-naglowek data-nav="kalkulator" href="https://poradnik.reduks.pl/kalkulator/" target="_blank" rel="noopener">Kalkulator materiałów</a>
-      <a class="kalk-nagl nagl-slownik" id="slownik-nagl" data-nav="slownik" href="https://poradnik.reduks.pl/slownik/">Słownik</a>
+      <a class="kalk-nagl nagl-slownik" id="slownik-nagl" data-nav="slownik" href="https://poradnik.reduks.pl/slownik/" target="_blank" rel="noopener">Słownik</a>
       </nav>
     </div>
   </div>
@@ -398,13 +404,15 @@ label.chk,.uslugi .chk,.op-form .chk{min-height:44px;align-items:center}
     <label class="f faq-szukaj">Szukaj w pytaniach i odpowiedziach<input type="search" id="faq-szukaj" autocomplete="off" enterkeyhint="search"></label>
     <p class="faq-ile" id="faq-ile" aria-live="polite"></p>
     <p class="faq-nz" id="faq-nz" hidden><button class="btn go" type="button" data-act="nzstart">Nie ma mojego pytania — opiszę problem</button></p>
+    <div id="faq-alarm" data-faq-alarm hidden></div>
+    <div class="faq-lista" id="faq-pol" data-faq-pol hidden></div>
     <div class="faq-lista" id="faq-lista"></div>
   </section>
 </main>
 <div class="cta-pasek" id="cta-pasek" hidden><button class="btn btn-conversion" type="button" data-faq-cta="" data-faq-zapytaj="" data-faq-zrodlo="lista">Zapytaj o swoją sytuację</button></div>
 <!-- T10 R1-2: kontakt na każdej stronie, przed stopką (stopka 1:1 jak A1) -->
 <div class="stopka stopka-kontakt" data-kontakt>Kontakt: <a href="https://poradnik.reduks.pl/?f=kontakt" data-act="nzstart" data-kontakt-formularz>formularz</a><noscript> (<a href="mailto:kontakt@reduks.pl?subject=Formularz" data-bez-js-mailto="formularz">kontakt@reduks.pl</a>)</noscript> · e-mail: <a href="mailto:kontakt@reduks.pl">kontakt@reduks.pl</a></div>
-<footer class="stopka" data-stopka><span data-stopka-autor>Poradnik prowadzi J&amp;G Brokers Energy sp. z o.o.</span> · <a href="https://poradnik.reduks.pl/kto-prowadzi/" target="_blank" rel="noopener" data-kto-prowadzi>Kto prowadzi poradnik</a> · <button class="lnk" type="button" data-oc-stopka>Oceń poradnik</button><noscript> (<a href="mailto:kontakt@reduks.pl?subject=Ocena" data-bez-js-mailto="ocena">kontakt@reduks.pl</a>)</noscript> · <a href="https://poradnik.reduks.pl/polityka-prywatnosci.html" target="_blank" rel="noopener" data-polityka>Polityka prywatności</a> · <button type="button" class="lnk" data-zgoda-ustawienia>Ustawienia statystyk</button><noscript> (<a href="mailto:kontakt@reduks.pl?subject=Statystyki" data-bez-js-mailto="statystyki">kontakt@reduks.pl</a>)</noscript><p class="silnik" data-stopka-silnik data-build="6159c78">Odpowiedzi opieramy na sprawdzonych źródłach z podaniem odniesienia. Strona pracuje na silniku Heritu — wersja Early Access (6159c78). Mogą pojawić się drobne nieścisłości.</p></footer>
+<footer class="stopka" data-stopka><span data-stopka-autor>Poradnik prowadzi J&amp;G Brokers Energy sp. z o.o.</span> · <a href="https://poradnik.reduks.pl/kto-prowadzi/" target="_blank" rel="noopener" data-kto-prowadzi>Kto prowadzi poradnik</a> · <button class="lnk" type="button" data-oc-stopka>Oceń poradnik</button><noscript> (<a href="mailto:kontakt@reduks.pl?subject=Ocena" data-bez-js-mailto="ocena">kontakt@reduks.pl</a>)</noscript> · <a href="https://poradnik.reduks.pl/polityka-prywatnosci.html" target="_blank" rel="noopener" data-polityka>Polityka prywatności</a> · <button type="button" class="lnk" data-zgoda-ustawienia>Ustawienia statystyk</button><noscript> (<a href="mailto:kontakt@reduks.pl?subject=Statystyki" data-bez-js-mailto="statystyki">kontakt@reduks.pl</a>)</noscript><p class="silnik" data-stopka-silnik data-build="104ad77">Odpowiedzi opieramy na sprawdzonych źródłach z podaniem odniesienia. Strona pracuje na silniku Heritu — wersja Early Access (104ad77). Mogą pojawić się drobne nieścisłości.</p></footer>
 
 <script id="kod-zapytania">
 var KOD_WERSJA = 1;
@@ -630,7 +638,7 @@ const KONFIG_Z_ADRESU = (() => {
   return KONFIG_PODLOZA.includes(pd) ? { system: sys, m2: m2, grubosc: +gr, podloze: pd } : null;
 })();
 const ROZ_WEJSCIE = { A: 'mur_wew', B: 'mur_wew', C: 'elewacja', D: 'elewacja', E: 'szachulec', F: 'szachulec', G: 'podloga', H: 'szachulec_zew' };
-const OCENA_WERSJA = 'ocena-2026-11-24';
+const OCENA_WERSJA = 'ocena-2026-12-28';
 const S = { kart: '', k601: '', k603: '', nh: '' };
 
 const METRY = { id: 'metry', t: 'Ile mniej więcej metrów?', o: ['Do 30 m²', '30–100 m²', 'Ponad 100 m²', 'Nie wiem'], num: { id: 'm2', label: 'Jeśli znasz dokładną powierzchnię, wpisz ją (m²) — policzymy materiał dokładniej' } };
@@ -709,6 +717,34 @@ const EN_SUCHA = 'Tak, sucha (bez plam, wykwitów, odpadającego tynku)', EN_WIL
 const EN_PLESN_OKNA = 'Pleśń tylko przy oknach lub w narożnikach';
 const EN_WILG = { id: 'sc_wilg', t: 'Czy ściana jest sucha?', o: [EN_SUCHA, EN_WILGOC, EN_PLESN_OKNA, 'Nie wiem'] };
 const EN_MAT_IDS = ['sc_wyp'];
+const EN_BELKI_WSK = 'Belki zwykle widać od dołu, z piwnicy albo po zdjęciu deski podłogi. Jeśli nie da się tego sprawdzić, wybierz „Nie wiem”.';
+const EN_BELKI_MUR = { id: 'sc_belki', t: 'Czy w tej ścianie opierają się drewniane belki stropu?', wsk: EN_BELKI_WSK, o: ['Tak', 'Nie', 'Nie wiem'] };
+const EN_BELKI_RYG = { id: 'sc_belki_r', t: 'Czy na drewnianym szkielecie tej ściany opierają się belki stropu?', wsk: EN_BELKI_WSK, o: ['Tak', 'Nie', 'Nie wiem'] };
+const EN_BELKI_TXT = {
+  tak: 'W tej ścianie opierają się drewniane belki. Po ociepleniu od środka mur jest zimniejszy i wolniej schnie, a razem z nim końce belek. Przed zakupem materiału trzeba ocenić ich stan i wilgotność, ochronę ściany przed zacinającym deszczem i szczelność wokół belek.',
+  niewiem: 'Nie wiadomo jeszcze, czy w tej ścianie opierają się drewniane belki. Trzeba to ustalić przed zakupem materiału, bo po ociepleniu od środka ich końce mogą łatwiej zawilgotnieć.',
+  nie: 'Ścianę warto obejrzeć przed ociepleniem od środka także wtedy, gdy nie widać na niej szkód.',
+  rygiel: 'Przed ociepleniem ściany ryglowej od środka trzeba ocenić stan drewnianego szkieletu i to, jak mocno ściana jest narażona na zacinający deszcz. Ocieplenie musi przylegać bez pustek.',
+  rygielBelki: 'Do obejrzenia są też miejsca, w których belki stropu opierają się na szkielecie.'
+};
+const EN_WILG_NIEWIEM_TXT = 'Nie wiadomo jeszcze, czy ściana jest sucha. Trzeba to sprawdzić przed wyborem materiału.';
+const EN_ENE031_URL = 'https://poradnik.reduks.pl/pytania/czy-mozna-ocieplic-stary-dom-od-srodka.html';
+function enBelkiKlas(x) {
+  x = x || {};
+  if (x.miejsce !== 'Ściana od wewnątrz') return null;
+  const k = DOM_KLUCZ[x.dom], t = domTypy(x);
+  const nieznana = !x.dom || t.length === 0 || (k === 'mieszany' && (!DOM_KLUCZ[x.dom_dol] || !DOM_KLUCZ[x.dom_gora] || DOM_KLUCZ[x.dom_dol] === 'niewiem' || DOM_KLUCZ[x.dom_gora] === 'niewiem'));
+  const mur = nieznana || t.some(z => ['cegla', 'kamien', 'glina'].includes(z));
+  const rygiel = t.includes('krata');
+  return mur || rygiel ? { mur, rygiel, nieznana } : null;
+}
+const enBelki = x => { const b = enBelkiKlas(x); return !b ? [] : b.mur ? [EN_BELKI_MUR] : [EN_BELKI_RYG]; };
+const enBelkiOdp = x => { const b = enBelkiKlas(x); return !b ? null : b.mur ? x.sc_belki : x.sc_belki_r; };
+function enBelkiKons(x) {
+  const b = enBelkiKlas(x); if (!b) return false;
+  if (b.rygiel || b.nieznana) return true;
+  return enBelkiOdp(x) !== 'Nie';
+}
 const EN_SCIANA = ['Ściana od wewnątrz', 'Ściana od zewnątrz'];
 const enMat = x => domMa(x, 'krata') ? [EN_WYP] : [];
 const enG1 = x => !!x && EN_SCIANA.includes(x.miejsce) && x.sc_wilg !== EN_SUCHA;
@@ -761,7 +797,7 @@ const AREAS = {
       const grub = { id: 'grubosc', t: 'Czy masz projekt z grubością ocieplenia?', o: ['Tak, mam projekt', 'Nie, potrzebuję pomocy'] };
       const zab = { id: 'zabytek', t: 'Czy budynek jest objęty ochroną zabytków?', o: ZAB_O };
       return [m].concat({
-        'Ściana od wewnątrz': [{ id: 'pom', t: 'W jakim pomieszczeniu?', o: ['Pokój: salon, sypialnia', 'Kuchnia', 'Łazienka', 'Piwnica', 'Poddasze', 'Sień lub klatka schodowa', 'W kilku pomieszczeniach'], chk: { id: 'emisja', label: 'Zależy mi na materiałach z certyfikatem zdrowego budownictwa i niskiej emisji' } }, Q_DOM_EN, ...enMat(x), { id: 'podloze', t: 'Jakie jest podłoże?', o: podlozeWew(x.dom, x.dom_dol, x.dom_gora, x.dom_rozp) }, EN_GRUB, EN_WILG, metry],
+        'Ściana od wewnątrz': [{ id: 'pom', t: 'W jakim pomieszczeniu?', o: ['Pokój: salon, sypialnia', 'Kuchnia', 'Łazienka', 'Piwnica', 'Poddasze', 'Sień lub klatka schodowa', 'W kilku pomieszczeniach'], chk: { id: 'emisja', label: 'Zależy mi na materiałach z certyfikatem zdrowego budownictwa i niskiej emisji' } }, Q_DOM_EN, ...enMat(x), { id: 'podloze', t: 'Jakie jest podłoże?', o: podlozeWew(x.dom, x.dom_dol, x.dom_gora, x.dom_rozp) }, EN_GRUB, EN_WILG, ...enBelki(x), metry],
         'Ściana od zewnątrz': [Q_DOM_EN, ...enMat(x), { id: 'juz', t: 'Czy ściana jest już ocieplona?', o: ['Nie', 'Tak, styropianem', 'Tak, wełną mineralną', 'Tak, nieznanym materiałem (płyty lub włókno)', 'Nie wiem'] }, EN_GRUB, EN_WILG, zab, metry],
         'Dach między krokwiami': [{ id: 'pokrycie', t: 'Co z pokryciem dachu?', o: ['Pokrycie zostaje — ocieplamy od środka', 'Pokrycie będzie zdejmowane', 'Nie wiem'] }, metry, grub],
         'Dach na krokwiach': [zab, metry, grub],
@@ -967,8 +1003,8 @@ const TEMATY = {
   historia: { name: 'Historia domu i archiwa', short: 'stare zdjęcia, mapy, plany, dawny wygląd domu', ik: 'historia', hl: ['a-parter', 'a-pietro'], kod: 'kupno' },
   fachowcy: { name: 'Fachowcy czy samodzielnie', short: 'co zrobić samodzielnie, co zlecić, kogo szukać', ik: 'fachowcy', hl: ['a-sciana'], kod: 'kupno' },
   remont_inne: { name: 'Inny materiał: pianka PUR, siding, wełna, inna folia', short: 'co zrobić, gdy taki materiał już jest na domu', ik: 'remont', hl: ['a-ocieplenie'], kod: 'wilgoc', k3: true },
-  fundament: { name: 'Fundament, cokół, odwodnienie — inne sprawy', short: 'osiadanie, drenaż, rynny, piwnica bez śladów wilgoci', ik: 'fundament', hl: ['a-wilgoc'], kod: 'wilgoc', k3: true },
-  konstrukcja: { name: 'Konstrukcja drewniana: zrąb, szachulec, przysłup', short: 'belki, słupy, wypełnienie pól, połączenia ciesielskie', ik: 'konstrukcja', hl: ['a-sciana'], kod: 'drewno', k3: true },
+  fundament: { name: 'Fundament, cokół, odwodnienie — inne sprawy', short: 'osiadanie, drenaż, rynny, piwnica bez śladów wilgoci', ik: 'fundament', hl: ['a-wilgoc'], kod: 'wilgoc', k3: true, pilne: 'Coś się osuwa, odpadają kawałki muru lub sufitu albo belka nagle się ugięła? Wyjdź z domu razem z innymi. Z bezpiecznego miejsca zadzwoń pod 112. Nie czekaj na odpowiedź z formularza.', spokojne: 'Samo skrzypienie to nie powód do alarmu. Gdy element jest ugięty lub pęknięty, nie obciążaj go i wezwij konstruktora.' },
+  konstrukcja: { name: 'Konstrukcja drewniana: zrąb, szachulec, przysłup', short: 'belki, słupy, wypełnienie pól, połączenia ciesielskie', ik: 'konstrukcja', hl: ['a-sciana'], kod: 'drewno', k3: true, pilne: 'Coś się osuwa, odpadają kawałki muru lub sufitu albo belka nagle się ugięła? Wyjdź z domu razem z innymi. Z bezpiecznego miejsca zadzwoń pod 112. Nie czekaj na odpowiedź z formularza.', spokojne: 'Samo skrzypienie to nie powód do alarmu. Gdy element jest ugięty lub pęknięty, nie obciążaj go i wezwij konstruktora.' },
   bezpieczenstwo: { name: 'Bezpieczeństwo: azbest, ołów', short: 'eternit na dachu, stare farby, bezpieczne usuwanie', ik: 'bezpieczenstwo', hl: ['a-strop'], kod: 'dach', k3: true },
   instalacje: { name: 'Instalacje (skierowanie do specjalisty)', short: 'prąd, woda, gaz, kanalizacja, ścieki', ik: 'instalacje', hl: ['a-parter'], kod: 'pekniecia',
     info: 'Instalacje elektryczne, gazowe i wodne projektuje i wykonuje osoba z uprawnieniami. Podpowiemy, jak pogodzić je z remontem ścian i stropów.' },
@@ -981,7 +1017,7 @@ const TEMATY = {
   zgloszenie: { name: 'Zgłoszenie czy pozwolenie, urząd', short: 'remont, przebudowa, nadbudowa, zmiana sposobu użytkowania', ik: 'zgloszenie', hl: ['a-parter', 'a-pietro'], kod: 'zabytek' },
   dokumenty: { name: 'Dokumenty, ekspertyzy, odbiór', short: 'projekt, opinia konstruktora, inwentaryzacja, odbiór prac', ik: 'dokumenty', hl: ['a-parter', 'a-pietro'], kod: 'zabytek' },
   prawo: { name: 'Prawo: spadek, sąsiedzi, ubezpieczenie', short: 'skierowanie do prawnika lub ubezpieczyciela', ik: 'prawo', hl: ['a-parter', 'a-pietro'], kod: 'zabytek',
-    info: 'Nie udzielamy porad prawnych — w sprawach spadku, sąsiadów i ubezpieczenia pomoże prawnik albo ubezpieczyciel. Napisz, czego dotyczy remont, a podpowiemy, co przygotować od strony technicznej.' }
+    info: 'Nie udzielamy porad prawnych. W sprawach spadku i współwłasności pomoże notariusz, adwokat lub radca prawny, przy granicy działki geodeta, a w sprawie polisy ubezpieczyciel. Dom przecieka albo coś się psuje? Szkodę możesz zgłosić i dać do oceny od razu, jeszcze przed podziałem spadku. Na same roboty może być potrzebna zgoda pozostałych współwłaścicieli. Zapytaj o to prawnika przed zleceniem prac.' }
 };
 const ASPEKTY = ['Jak ocenić stan', 'Jak to naprawić krok po kroku', 'Ratować czy wymieniać', 'Jakie materiały', 'Najczęstsze błędy',
   'Jak zabezpieczyć przed dalszym niszczeniem', 'Ile to trwa, jak zaplanować', 'Czy potrzebne zgłoszenie, pozwolenie, konserwator', 'Ile to kosztuje', 'Inne pytanie'];
@@ -1204,6 +1240,14 @@ const STATUS_TXT = {
   d: 'Nie wyklucza to innych form ochrony: gminnej ewidencji zabytków, strefy ochrony konserwatorskiej w planie miejscowym, parku kulturowego ani wpisu całego układu lub zespołu. Przed pracami na elewacji, dachu lub konstrukcji zapytaj w gminie.',
   e: 'Zanim zaczniesz, sprawdź status budynku w gminie: rejestr zabytków, gminna ewidencja i plan miejscowy.'
 };
+const ALARM_CO_HTML = '<div class="box alarm-co" data-alarm-co role="note"><p class="alarm-co-t"><b>Alarmuje czujka czadu albo dymu? Czujesz dym w pokoju lub podejrzewasz zatrucie czadem?</b></p>'
+  + '<ol class="alarm-co-k"><li>Ostrzeż domowników i od razu wyjdźcie na zewnątrz, jeśli droga jest bezpieczna. Pomóż innym wyjść, nie narażając siebie.</li><li>Z bezpiecznego miejsca zadzwoń pod <a href="tel:112" data-alarm-co-112>112</a>.</li>'
+  + '<li>Nie wracaj, dopóki służby nie potwierdzą, że jest bezpiecznie. Cisza po alarmie tego nie potwierdza.</li></ol>'
+  + '<p data-alarm-co-wyjscie><b>Pożar odciął wyjście?</b> Idź do pokoju z oknem lub balkonem, jak najdalej od ognia. Zamknij drzwi na klamkę, nie na klucz. Nie otwieraj drzwi, które są gorące lub za którymi widać dym. Zadzwoń pod <a href="tel:112" data-alarm-co-112-wyjscie>112</a>, powiedz, gdzie jesteś, i wołaj o pomoc przez okno.</p>'
+  + '<p>Alarm czujki wystarczy, nawet gdy nikt nie ma objawów i nie czuć dymu. Nie rozpalaj ponownie w piecu, dopóki nie sprawdzi go uprawniona osoba.</p>'
+  + '<p class="alarm-co-zr" data-alarm-co-zrodlo>Źródło: gov.pl, Baza zagrożeń (<a href="https://www.gov.pl/web/baza-zagrozen/czad2" target="_blank" rel="noopener">czad</a>, <a href="https://www.gov.pl/web/baza-zagrozen/pozar2" target="_blank" rel="noopener">pożar</a>) i Komenda Główna PSP (<a href="https://www.gov.pl/web/kgpsp/bezpieczna-ewakuacja" target="_blank" rel="noopener">bezpieczna ewakuacja</a>). Tekst skrócony i zmieniony. To ostrzeżenie udostępniamy na licencji <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pl" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p></div>';
+const ALARM_CO_KARTY = ['POZ-01', 'GEN-20-OGR'];
+const ALARM_CO_FRAZY = ['czad', 'czujka czadu', 'alarm czujki', 'zaczadzenie', 'tlenek węgla', 'piec dymi', 'dym z pieca', 'dym cofa się', 'dym w pokoju', 'czujka dymu', 'alarm czujki dymu'];
 const BEZP_TXT = {
   konstrukcja: ['BEZPIECZEŃSTWO — konstrukcja', 'To dotyczy konstrukcji budynku. Zanim cokolwiek zmienisz, dociążysz albo usuniesz, potrzebna jest ocena konstruktora — inżyniera budownictwa z uprawnieniami. Ten przewodnik nie zastępuje tej oceny.'],
   piec: ['BEZPIECZEŃSTWO — piec i komin', 'Palenisko, wkład i przewód kominowy naprawia zdun, a stan przewodu ocenia kominiarz. Nie używaj uszkodzonego pieca ani komina — grozi to pożarem i zatruciem tlenkiem węgla.'],
@@ -1236,7 +1280,7 @@ function bezpKody(a, x) {
 }
 function bezpBox() {
   if (!st.area || st.area === 'hurt') return '';
-  return bezpKody(st.area, st.ans).map(c => `<div class="box bezp" data-bezp="${c}"><h3>${BEZP_TXT[c][0]}</h3><p>${BEZP_TXT[c][1]}</p></div>`).join('');
+  return bezpKody(st.area, st.ans).map(c => `<div class="box bezp" data-bezp="${c}"><h3>${BEZP_TXT[c][0]}</h3>${c === 'piec' ? ALARM_CO_HTML : ''}<p>${BEZP_TXT[c][1]}</p></div>`).join('');
 }
 
 function statusBox() {
@@ -1310,14 +1354,15 @@ function konfigBaza() {
   return e && e.indexOf('__') !== 0 && /^https:\/\//.test(e) ? e : '';
 }
 const KWAL_STOP_POM = ['Piwnica'];
-function wynikCtaTyp() { try { return st.area === 'ocieplenie' && enG1(st.ans) ? 'kons' : kwalifikacjaStop() ? 'ogl' : 'dobor'; } catch (er) { return 'neutral'; } }
+function wynikCtaTyp() { try { return st.area === 'ocieplenie' && (enG1(st.ans) || enBelkiKons(st.ans)) ? 'kons' : st.area === 'ocieplenie' && enBelkiKlas(st.ans) ? 'ogl' : kwalifikacjaStop() ? 'ogl' : 'dobor'; } catch (er) { return 'neutral'; } }
 function wynikCtaHtml() { const t = wynikCtaTyp(); return `<div class="wynik-cta" data-wynik-cta><button class="btn btn-conversion" type="button" data-act="next" data-cta-typ="${t}" data-cta-miejsce="tresc">${CTA_ETYK[t]}</button></div>`; }
 function kwalifikacjaStop() {
   const o = ocenaAudytuDane(), p = pilnoscDane();
   if (KWAL_STOP_POM.includes(st.ans.pom)) return true;
   return !!((o && o.poziom >= 2) || (p && p.teraz.length));
 }
-function kwalifikacjaPlyt() { const sys = konfigSystem(); return sys && !kwalifikacjaStop() ? sys : ''; }
+const belkiBezKalk = () => { try { return st.area === 'ocieplenie' && !!enBelkiKlas(st.ans); } catch (er) { return false; } };
+function kwalifikacjaPlyt() { const sys = konfigSystem(); return sys && !kwalifikacjaStop() && !belkiBezKalk() ? sys : ''; }
 const KONFIG_PODLOZE_KLEJ = { 'Cegła': 'cegla', 'Poroton': 'poroton', 'Silikat': 'silikat', 'Tynk gliniany': 'tynk_gliniany' };
 const konfigGrubosc = sys => sys === 'przykrecanie' ? '14' : '';
 function konfigAdres() {
@@ -1326,7 +1371,7 @@ function konfigAdres() {
   if (sys === 'przykrecanie') q.set('podloze', KONFIG_PODLOZE[st.ans.podloze]);
   if (sys === 'klejenie' && KONFIG_PODLOZE_KLEJ[st.ans.podloze]) q.set('podloze', KONFIG_PODLOZE_KLEJ[st.ans.podloze]);
   const m = konfigM2(st.ans.m2); if (m !== null) q.set('m2', String(m));
-  const g = konfigGrubosc(sys); if (g) q.set('grubosc', g);
+  const g = konfigGrubosc(sys); if (g) q.set('plyta', g);
   q.set('obszar', st.area);
   if (SPRAWA_Z_ADRESU) q.set('sprawa', SPRAWA_Z_ADRESU);
   return konfigLink(baza, q);
@@ -1553,6 +1598,7 @@ function ocenaAudytuDane() {
   const a = st.area, x = st.ans, r = [];
   let lvl = 0; // 0 niekonieczny na start, 1 zalecany, 2 konieczny
   let wilgG1 = false;
+  let belkiKons = false, ene031 = false;
   const up = (n, t) => { lvl = Math.max(lvl, n); r.push(t); };
   if (x.stare && a !== 'hurt') up(1, 'W domu są stare elementy — warto rozpoznać ich wartość, zanim zaczniesz prace.');
   Object.values(x).forEach(v => { if (v === 'Nie wiem' || v === 'Jeszcze nie wiem') up(1, 'Część odpowiedzi to „nie wiem” — to warto ustalić na miejscu.'); });
@@ -1573,7 +1619,13 @@ function ocenaAudytuDane() {
       else if (x.podloze === 'Deskowanie') up(1, 'Deskowanie może kryć różne konstrukcje — trzeba zobaczyć, co jest pod spodem.');
       else if (!klej && ['Gładź gipsowa', 'Tynk wapienny'].includes(x.podloze)) up(1, 'Podłoże do oceny przed montażem.');
     }
-    if (EN_SCIANA.includes(m) && x.sc_wilg && x.sc_wilg !== EN_SUCHA) { wilgG1 = true; up(1, 'Ściana nie jest sucha — najpierw trzeba ustalić, skąd bierze się wilgoć. Na konsultacji ustalimy, czy potrzebna jest ocena na miejscu.'); }
+    if (EN_SCIANA.includes(m) && x.sc_wilg && x.sc_wilg !== EN_SUCHA) { wilgG1 = true; up(1, x.sc_wilg === 'Nie wiem' ? EN_WILG_NIEWIEM_TXT : 'Ściana nie jest sucha — najpierw trzeba ustalić, skąd bierze się wilgoć. Na konsultacji ustalimy, czy potrzebna jest ocena na miejscu.'); }
+    const bk = enBelkiKlas(x);
+    if (bk) {
+      belkiKons = enBelkiKons(x); ene031 = true;
+      if (bk.mur) { const b = x.sc_belki; up(1, b === 'Tak' ? EN_BELKI_TXT.tak : b === 'Nie' ? EN_BELKI_TXT.nie : EN_BELKI_TXT.niewiem); }
+      if (bk.rygiel) { up(1, EN_BELKI_TXT.rygiel); const b = bk.mur ? x.sc_belki : x.sc_belki_r; if (b !== 'Nie') up(1, EN_BELKI_TXT.rygielBelki); }
+    }
     if (m === 'Ściana od zewnątrz') {
       up(1, 'Ocieplenie z zewnątrz zmienia wygląd domu i sposób, w jaki ściana wysycha.');
       if (wkz(x)) up(2, 'W zabytku lub strefie ochrony ocieplenie elewacji wymaga pozwolenia konserwatora i często nie jest dopuszczalne.');
@@ -1705,8 +1757,8 @@ function ocenaAudytuDane() {
     if (['Białe naloty lub kryształki', 'Tynk łuszczy się i odpada pasem przy dole', 'Ściana ciemna i wilgotna mimo suchej pogody'].includes(x.objaw)) up(2, 'Objawy na ścianie wskazują na sole albo wilgoć w murze.');
   }
   if (a === 'hurt') return null;
-  const opis = wilgG1 && lvl === 1 ? OCENA_WILG : ['Audyt niekonieczny na start', 'Audyt zalecany', 'Audyt konieczny'][lvl];
-  return { poziom: lvl, opis, powody: [...new Set(r)] };
+  const opis = (belkiKons && lvl >= 1) || (wilgG1 && lvl === 1) ? OCENA_WILG : ['Audyt niekonieczny na start', 'Audyt zalecany', 'Audyt konieczny'][lvl];
+  return { poziom: lvl, opis, powody: [...new Set(r)], ...(ene031 ? { karta: 'ENE-031' } : {}) };
 }
 function ocenaAudytu() {
   const o = ocenaAudytuDane(); if (!o) return null;
@@ -1715,7 +1767,7 @@ function ocenaAudytu() {
   return `<div class="box main" style="border-color:${['var(--sky)', 'var(--och)', 'var(--warn)'][lvl]}">
     <h3>Szacunkowa ocena: ${opis}</h3>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0" aria-hidden="true">${[0, 1, 2].map(i => `<span style="height:10px;border-radius:5px;background:${i <= lvl ? ['var(--sky)', 'var(--och)', 'var(--warn)'][lvl] : 'var(--line)'}"></span>`).join('')}</div>
-    ${txt ? `<p>${txt}</p>` : ''}${r.length ? `<ul>${[...new Set(r)].map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`;
+    ${txt ? `<p>${txt}</p>` : ''}${r.length ? `<ul>${[...new Set(r)].map(t => `<li>${t}</li>`).join('')}</ul>` : ''}${o.karta === 'ENE-031' ? `<p data-ocena-karta="ENE-031">Więcej: <a href="${EN_ENE031_URL}" target="_blank" rel="noopener" data-karta-link="ENE-031">Czy można ocieplić stary dom od środka?</a></p>` : ''}</div>`;
 }
 
 function wStrop(x) {
@@ -2928,7 +2980,7 @@ function fpKpBlok() {
 function fpBlok(z, wstecz) {
   if (fpLista) return fplBlok(wstecz);
   return `<form id="fp-form" class="fp" novalidate data-fp>
-    <div class="box full fp-opis" data-fp-opis><p style="margin:0"><b>Twoje zapytanie</b></p><ul id="fp-linie">${fpLinie(z)}</ul></div>
+    <div class="box full fp-opis" data-fp-opis><p style="margin:0"><b>Twoje zapytanie</b></p><ul id="fp-linie">${fpLinie(z)}</ul>${kalkPozaRamka()}</div>
     ${nzStan ? `<div class="full">${ilBlok()}</div>` : uslWrap(true)}
     ${rozwBlok()}
     <label class="f">Imię<input type="text" id="fp-imie" name="imie" autocomplete="given-name" maxlength="80" required></label>
@@ -3253,7 +3305,7 @@ function faqZdanieSync(root) {
     b.querySelectorAll('[data-faq-zdanie-k]').forEach(p => { const t = p.getAttribute('data-faq-zdanie-k') === kl; p.hidden = !t; jest = jest || t; });
     b.hidden = !jest; });
 }
-const ZANIM_HTML = "<details class=\"zanim\" data-zanim open><summary><span class=\"zanim-t\">Zanim zaczniesz<\/span> <span class=\"zanim-kr\">Przed pracami przy konstrukcji, przy zabytku albo wymagającymi pozwolenia — <a href=\"https://poradnik.reduks.pl/konserwator/\" data-zanim-kogo>zobacz, kogo zapytać<\/a>.<\/span><\/summary><p><strong>Konstrukcja.<\/strong> Jeśli prace dotyczą fundamentów, ścian nośnych, stropów albo więźby, decyzje podejmuje osoba z uprawnieniami budowlanymi. Projektowanie i kierowanie robotami to w prawie budowlanym samodzielne funkcje techniczne. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2026/524/text.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Prawo budowlane, t.j. Dz.U. 2026 poz. 524\">art. 12 ust. 1 Prawa budowlanego<\/a>)<\/span><\/p><p><strong>Formalności.<\/strong> Roboty budowlane co do zasady wymagają pozwolenia na budowę. Ustawa przewiduje wyjątki, w których wystarcza zgłoszenie albo nie trzeba żadnej z tych formalności. Sprawy prowadzi starostwo, a ustawa przewiduje od tego wyjątki. Zapytaj tam przed rozpoczęciem prac. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2026/524/text.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Prawo budowlane, t.j. Dz.U. 2026 poz. 524\">art. 28 ust. 1, art. 29–31, art. 82 ust. 2 Prawa budowlanego<\/a>)<\/span><\/p><p><strong>Zabytek.<\/strong><\/p><ul><li>Budynek w rejestrze zabytków: prace konserwatorskie, restauratorskie i roboty budowlane wymagają pozwolenia wojewódzkiego konserwatora zabytków. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2003/1568/text/U/D20031568Lj.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Ustawa z dnia 23 lipca 2003 r. o ochronie zabytków i opiece nad zabytkami — tekst ujednolicony ISAP (28.07.2026)\">art. 36 ust. 1 pkt 1 ustawy o ochronie zabytków<\/a>)<\/span><\/li><li>Budynek w otoczeniu zabytku: roboty budowlane wymagają zgłoszenia do wojewódzkiego konserwatora zabytków, który może wnieść sprzeciw w ciągu 60 dni. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2003/1568/text/U/D20031568Lj.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Ustawa z dnia 23 lipca 2003 r. o ochronie zabytków i opiece nad zabytkami — tekst ujednolicony ISAP (28.07.2026)\">art. 36aa ust. 1 pkt 1 i ust. 3 ustawy o ochronie zabytków<\/a>)<\/span><\/li><li>Pozwolenie ani zgłoszenie u konserwatora nie zwalniają z pozwolenia na budowę albo zgłoszenia według Prawa budowlanego. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2003/1568/text/U/D20031568Lj.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Ustawa z dnia 23 lipca 2003 r. o ochronie zabytków i opiece nad zabytkami — tekst ujednolicony ISAP (28.07.2026)\">art. 36 ust. 8, art. 36aa ust. 15 ustawy o ochronie zabytków<\/a>)<\/span><\/li><li>Budynek w gminnej ewidencji zabytków: pozwolenie na budowę lub rozbiórkę wydaje się w uzgodnieniu z konserwatorem. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2026/524/text.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Prawo budowlane, t.j. Dz.U. 2026 poz. 524\">art. 39 ust. 3 Prawa budowlanego<\/a>)<\/span><\/li><li>Ochronę może dawać także plan miejscowy albo park kulturowy. Sprawdź w urzędzie gminy. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2003/1568/text/U/D20031568Lj.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Ustawa z dnia 23 lipca 2003 r. o ochronie zabytków i opiece nad zabytkami — tekst ujednolicony ISAP (28.07.2026)\">art. 7 ustawy o ochronie zabytków<\/a>)<\/span><\/li><\/ul><p class=\"zanim-st\">Materiał informacyjny, nie porada prawna ani projekt. Podstawa prawna: teksty ujednolicone ISAP — ustawa o ochronie zabytków (28.07.2026), Prawo budowlane t.j. Dz.U. 2026 poz. 524.<\/p><\/details>";
+const ZANIM_HTML = "<details class=\"zanim\" data-zanim open><summary><span class=\"zanim-t\">Zanim zaczniesz<\/span> <span class=\"zanim-kr\">Przed pracami przy konstrukcji, przy zabytku albo wymagającymi pozwolenia — <a href=\"https://poradnik.reduks.pl/konserwator/\" target=\"_blank\" rel=\"noopener\" data-zanim-kogo>zobacz, kogo zapytać<\/a>.<\/span><\/summary><p><strong>Konstrukcja.<\/strong> Jeśli prace dotyczą fundamentów, ścian nośnych, stropów albo więźby, decyzje podejmuje osoba z uprawnieniami budowlanymi. Projektowanie i kierowanie robotami to w prawie budowlanym samodzielne funkcje techniczne. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2026/524/text.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Prawo budowlane, t.j. Dz.U. 2026 poz. 524\">art. 12 ust. 1 Prawa budowlanego<\/a>)<\/span><\/p><p><strong>Formalności.<\/strong> Roboty budowlane co do zasady wymagają pozwolenia na budowę. Ustawa przewiduje wyjątki, w których wystarcza zgłoszenie albo nie trzeba żadnej z tych formalności. Sprawy prowadzi starostwo, a ustawa przewiduje od tego wyjątki. Zapytaj tam przed rozpoczęciem prac. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2026/524/text.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Prawo budowlane, t.j. Dz.U. 2026 poz. 524\">art. 28 ust. 1, art. 29–31, art. 82 ust. 2 Prawa budowlanego<\/a>)<\/span><\/p><p><strong>Zabytek.<\/strong><\/p><ul><li>Budynek w rejestrze zabytków: prace konserwatorskie, restauratorskie i roboty budowlane wymagają pozwolenia wojewódzkiego konserwatora zabytków. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2003/1568/text/U/D20031568Lj.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Ustawa z dnia 23 lipca 2003 r. o ochronie zabytków i opiece nad zabytkami — tekst ujednolicony ISAP (28.07.2026)\">art. 36 ust. 1 pkt 1 ustawy o ochronie zabytków<\/a>)<\/span><\/li><li>Budynek w otoczeniu zabytku: roboty budowlane wymagają zgłoszenia do wojewódzkiego konserwatora zabytków, który może wnieść sprzeciw w ciągu 60 dni. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2003/1568/text/U/D20031568Lj.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Ustawa z dnia 23 lipca 2003 r. o ochronie zabytków i opiece nad zabytkami — tekst ujednolicony ISAP (28.07.2026)\">art. 36aa ust. 1 pkt 1 i ust. 3 ustawy o ochronie zabytków<\/a>)<\/span><\/li><li>Pozwolenie ani zgłoszenie u konserwatora nie zwalniają z pozwolenia na budowę albo zgłoszenia według Prawa budowlanego. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2003/1568/text/U/D20031568Lj.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Ustawa z dnia 23 lipca 2003 r. o ochronie zabytków i opiece nad zabytkami — tekst ujednolicony ISAP (28.07.2026)\">art. 36 ust. 8, art. 36aa ust. 15 ustawy o ochronie zabytków<\/a>)<\/span><\/li><li>Budynek w gminnej ewidencji zabytków: pozwolenie na budowę lub rozbiórkę wydaje się w uzgodnieniu z konserwatorem. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2026/524/text.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Prawo budowlane, t.j. Dz.U. 2026 poz. 524\">art. 39 ust. 3 Prawa budowlanego<\/a>)<\/span><\/li><li>Ochronę może dawać także plan miejscowy albo park kulturowy. Sprawdź w urzędzie gminy. <span class=\"zanim-pr\">(<a href=\"https://api.sejm.gov.pl/eli/acts/DU/2003/1568/text/U/D20031568Lj.pdf\" target=\"_blank\" rel=\"noopener\" title=\"Ustawa z dnia 23 lipca 2003 r. o ochronie zabytków i opiece nad zabytkami — tekst ujednolicony ISAP (28.07.2026)\">art. 7 ustawy o ochronie zabytków<\/a>)<\/span><\/li><\/ul><p class=\"zanim-st\">Materiał informacyjny, nie porada prawna ani projekt. Podstawa prawna: teksty ujednolicone ISAP — ustawa o ochronie zabytków (28.07.2026), Prawo budowlane t.j. Dz.U. 2026 poz. 524.<\/p><\/details>";
 const zanimHtml = () => !ZANIM_HTML ? '' : (window.innerWidth < 700 ? ZANIM_HTML.replace('<details class="zanim" data-zanim open>', '<details class="zanim" data-zanim>') : ZANIM_HTML);
 const zanimMiejsce = leniwie => !ZANIM_HTML ? '' : (leniwie ? '<div data-zanim-miejsce></div>' : zanimHtml());
 function zanimWstaw(d) { try { const m = d && d.querySelector(':scope > .faq-k-in > [data-faq-cta-blok] > [data-zanim-miejsce]'); if (m) m.outerHTML = zanimHtml(); } catch (er) {} }
@@ -3261,7 +3313,8 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.matche
 function faqKartaTresc(k, zrodlo, leniwie) {
   const id = esc(k.id), t = ctaTyp(k, zrodlo), u = zrodlo === 'wynik' || t === 'ogl' ? '' : faqKalkAdres(k), uw = zrodlo === 'wynik' && t !== 'ogl' ? faqKalkWynik(k) : null;
   const zrW = zrodlo === 'wynik' ? '' : faqZrodlaHtml(k);
-  return `<p class="faq-pyt" data-faq-pyt><b class="faq-et">Pytanie:</b> <span class="faq-pyt-t">„${esc(k.pytanie)}”</span></p><p class="faq-et-l" data-faq-odp-et><b class="faq-et">Odpowiedź:</b></p>${faqOdpHtml(k.odpowiedz_krotka, k.odp_dodatek, zrodlo === 'wynik')}${plytyCtaWyzej(k) ? faqCtaHtml(k, zrodlo, zanimMiejsce(leniwie)) + zrW + faqZdanieHtml(k) + faqStopHtml(k, zrodlo === 'wynik') : zrW + faqZdanieHtml(k) + faqStopHtml(k, zrodlo === 'wynik') + faqCtaHtml(k, zrodlo, zanimMiejsce(leniwie))}${uw ? `<p class="faq-kalk-p"><a class="btn" data-kalk-problem="${id}"${uw.tynk ? ' data-tynk-link' : ''} href="${esc(uw.u)}" target="_blank" rel="noopener">Policz materiał dla tego problemu</a></p>` : ''}${RAMKA_FACHOWCY}
+  const alarmCo = ALARM_CO_KARTY.includes(k.id) && !(zrodlo === 'wynik' && st.area && bezpKody(st.area, st.ans).includes('piec'));
+  return `${alarmCo ? ALARM_CO_HTML : ''}<p class="faq-pyt" data-faq-pyt><b class="faq-et">Pytanie:</b> <span class="faq-pyt-t">„${esc(k.pytanie)}”</span></p><p class="faq-et-l" data-faq-odp-et><b class="faq-et">Odpowiedź:</b></p>${faqOdpHtml(k.odpowiedz_krotka, k.odp_dodatek, zrodlo === 'wynik')}${plytyCtaWyzej(k) ? faqCtaHtml(k, zrodlo, zanimMiejsce(leniwie)) + zrW + faqZdanieHtml(k) + faqStopHtml(k, zrodlo === 'wynik') : zrW + faqZdanieHtml(k) + faqStopHtml(k, zrodlo === 'wynik') + faqCtaHtml(k, zrodlo, zanimMiejsce(leniwie))}${uw ? `<p class="faq-kalk-p"><a class="btn" data-kalk-problem="${id}"${uw.tynk ? ' data-tynk-link' : ''} href="${esc(uw.u)}" target="_blank" rel="noopener">Policz materiał dla tego problemu</a></p>` : ''}${RAMKA_FACHOWCY}
       <div class="faq-akcje" data-faq-akcje>${u ? `<a class="btn" data-faq-kalk="${id}" href="${esc(u)}" target="_blank" rel="noopener">Policz materiał</a>` : ''}${t === 'ogl' ? '' : `<button class="btn" type="button" data-faq-ogl="${id}" data-faq-zrodlo="${zrodlo}">Oględziny / audyt</button>`}</div>${faqSklepHtml(k)}${zrodlo === 'wynik' ? '' : `<div class="oc-slot" data-oc-slot="${id}"></div>`}`;
 }
 
@@ -3285,6 +3338,8 @@ function ctaTyp(k, zrodlo) {
   const wyn = zrodlo === 'wynik', stopS = wyn && (() => { try { return !!kwalifikacjaStop(); } catch (er) { return false; } })();
   const pl = /w przygotowaniu/.test(String(k.odpowiedz_krotka || '') + JSON.stringify(k.zdanie_statusu || {}));
   if (stopS) return 'ogl';
+  if (wyn && st.area === 'ocieplenie' && (() => { try { return enBelkiKons(st.ans); } catch (er) { return false; } })()) return 'kons';
+  if (wyn && st.area === 'ocieplenie' && (() => { try { return !!enBelkiKlas(st.ans); } catch (er) { return false; } })()) return 'ogl';
   if (KARTY_STOP[k.id]) return 'kons';
   if (pl) return 'gap';
   if (k.grupa === 'Formalności / koszty' || /histori|archiw/i.test(String(k.pytanie || ''))) return 'sprawa';
@@ -3385,16 +3440,25 @@ const kalkOdm = (n, f) => n === 1 ? f[0] : (n % 10 >= 2 && n % 10 <= 4 && (n % 1
 const LEJEK_Z = (v => /^(karta|kalkulator|energia)$/.test(v) ? v : '')(ADRES.get('z') || '');
 const KALK_NAZWY = {"GLINA_TYNK_PODKLADOWY": "tynk gliniany podkładowy Schleusner", "GLINA_TYNK_UNIWERSALNY": "tynk gliniany uniwersalny Schleusner", "GLINA_TYNK_GLADZ": "tynk gliniany wykończeniowy (gładź) Schleusner", "GLINA_KLEJ": "klej gliniany Schleusner", "PLYTA_GK_14": "płyta gliniano-konopna Schleusner 14 mm", "PLYTA_GK_22": "płyta gliniano-konopna Schleusner 22 mm", "DESKA_PW": "deska na pióro i wpust (Rauhspund)"};
 const KALK_SYSTEMY = ['T4', 'T5', 'T6'];
+const KALK_MONTAZ = { przykrecanie: 'przykręcanie do podłoża', klejenie: 'klejenie do muru', ruszt: 'ruszt drewniany' };
+const KALK_PODLOZE_NAZWA = (() => { const o = {}; [KONFIG_PODLOZE, KONFIG_PODLOZE_KLEJ].forEach(m => Object.keys(m).forEach(k => { o[m[k]] = k; })); return o; })();
+const kalkPlyta = () => { const sk = Object.prototype.hasOwnProperty.call(KALK_MONTAZ, ADRES.get('sk') || '') ? ADRES.get('sk') : '';
+  return { pl: /^(14|22)$/.test(ADRES.get('pl') || '') ? Number(ADRES.get('pl')) : null, zal: ADRES.get('pz') === '1' && ADRES.get('pl') === '14' && sk === 'przykrecanie', sk: sk, pd: sk && Object.prototype.hasOwnProperty.call(KALK_PODLOZE_NAZWA, ADRES.get('pd') || '') ? ADRES.get('pd') : '', poza: ADRES.get('uw') === 'poza' }; };
+const kalkOpisPlyta = z => (z.pl || z.sk ? ' Płyta' + (z.pl ? ' ' + z.pl + ' mm' + (z.zal ? ' (założenie Przewodnika)' : '') : '') + (z.sk ? (z.pl ? ', ' : ' (') + KALK_MONTAZ[z.sk] + (z.pd ? ', podłoże: ' + KALK_PODLOZE_NAZWA[z.pd].toLowerCase() : '') + (z.pl ? '' : ')') : '') + '.' : '')
+  + (z.poza ? ' Uwaga: grubość warstwy poza zakresem karty — ilości do potwierdzenia przed wyceną.' : '');
 const KALK_Z_ADRESU = (() => { if (ADRES.get('f') !== 'wycena') return null;
   const sys = KALK_SYSTEMY.indexOf(ADRES.get('system') || '') >= 0 ? ADRES.get('system') : '';
   const p = ADRES.get('p') || '', n = v => { const s = String(v || ''); if (!/^\d{1,7}([.,]\d{1,3})?$/.test(s)) return NaN; const x = Number(s.replace(',', '.')); return isFinite(x) ? x : NaN; }, m = n(ADRES.get('m')), g = n(ADRES.get('g'));
-  if (!Object.prototype.hasOwnProperty.call(KALK_NAZWY, p)) return LEJEK_Z === 'kalkulator' || ZRODLO_Z_ADRESU ? { p: '', sys: sys, m2: m > 0 && m <= 10000 ? m : null, g: null, kg: null, w: null, j: '', pal: null } : null;
+  if (!Object.prototype.hasOwnProperty.call(KALK_NAZWY, p)) return LEJEK_Z === 'kalkulator' || ZRODLO_Z_ADRESU ? Object.assign({ p: '', sys: sys, m2: m > 0 && m <= 10000 ? m : null, g: null, kg: null, w: null, j: '', pal: null }, kalkPlyta()) : null;
   const kg = n(ADRES.get('kg'));
   const wo = /^\d{1,6}$/.test(ADRES.get('w') || '') ? Number(ADRES.get('w')) : NaN, j = KALK_JEDN[ADRES.get('j') || ''] ? ADRES.get('j') : '';
   const w = j && wo > 0 && wo <= 100000 ? wo : null, pa = /^\d{1,5}$/.test(ADRES.get('pal') || '') ? Number(ADRES.get('pal')) : NaN;
-  return { p: p, sys: sys, m2: m > 0 && m <= 10000 ? m : null, g: g > 0 && g <= 200 ? g : null, kg: kg > 0 && kg <= 1000000 ? kg : null, w: w, j: j, pal: w && j === 'plyta' && pa > 0 && pa <= 10000 ? pa : null }; })();
+  const poza = ADRES.get('uw') === 'poza';
+  return Object.assign({ p: p, sys: sys, m2: m > 0 && m <= 10000 ? m : null, g: g > 0 && g <= 200 ? g : null, kg: !poza && kg > 0 && kg <= 1000000 ? kg : null, w: poza ? null : w, j: poza ? '' : j, pal: !poza && w && j === 'plyta' && pa > 0 && pa <= 10000 ? pa : null }, kalkPlyta()); })();
 const kalkKontekst = () => !!KALK_Z_ADRESU && (KARTA_Z_ADRESU ? faqK === KARTA_Z_ADRESU : !faqK && !!nzStan);
-const kalkOpis = () => kalkKontekst() && !KALK_Z_ADRESU.p ? (KALK_Z_ADRESU.sys || KALK_Z_ADRESU.m2 ? 'Z kalkulatora: ' + [KALK_Z_ADRESU.sys ? 'system ' + KALK_Z_ADRESU.sys : '', KALK_Z_ADRESU.m2 ? ilPl(KALK_Z_ADRESU.m2) + ' m²' : ''].filter(String).join(', ') + '.' : '') : kalkKontekst() ? 'Z kalkulatora: ' + (KALK_Z_ADRESU.sys ? 'system ' + KALK_Z_ADRESU.sys + ', ' : '') + KALK_NAZWY[KALK_Z_ADRESU.p] + (KALK_Z_ADRESU.m2 ? ', ' + ilPl(KALK_Z_ADRESU.m2) + ' m²' : '') + (KALK_Z_ADRESU.g ? ', grubość ' + ilPl(KALK_Z_ADRESU.g) + ' mm' : '') + (KALK_Z_ADRESU.kg ? ', sucha masa ok. ' + ilPl(KALK_Z_ADRESU.kg) + ' kg (obliczenie orientacyjne)' : '') + (KALK_Z_ADRESU.w ? ', wynik: ' + KALK_Z_ADRESU.w + ' ' + kalkOdm(KALK_Z_ADRESU.w, KALK_JEDN[KALK_Z_ADRESU.j]) : '') + (KALK_Z_ADRESU.pal ? ', ' + KALK_Z_ADRESU.pal + ' ' + kalkOdm(KALK_Z_ADRESU.pal, KALK_PALETY) : '') + '.' : '';
+const kalkPozaRamka = () => kalkKontekst() && KALK_Z_ADRESU.poza ? '<p class="err" data-fp-poza style="margin:6px 0 0"><b>Uwaga:</b> grubość warstwy poza zakresem karty — ilości do potwierdzenia przed wyceną.</p>' : '';
+const kalkOpisBaza = () => kalkKontekst() && !KALK_Z_ADRESU.p ? (KALK_Z_ADRESU.sys || KALK_Z_ADRESU.m2 ? 'Z kalkulatora: ' + [KALK_Z_ADRESU.sys ? 'system ' + KALK_Z_ADRESU.sys : '', KALK_Z_ADRESU.m2 ? ilPl(KALK_Z_ADRESU.m2) + ' m²' : ''].filter(String).join(', ') + '.' : '') : kalkKontekst() ? 'Z kalkulatora: ' + (KALK_Z_ADRESU.sys ? 'system ' + KALK_Z_ADRESU.sys + ', ' : '') + KALK_NAZWY[KALK_Z_ADRESU.p] + (KALK_Z_ADRESU.m2 ? ', ' + ilPl(KALK_Z_ADRESU.m2) + ' m²' : '') + (KALK_Z_ADRESU.g ? ', grubość ' + ilPl(KALK_Z_ADRESU.g) + ' mm' : '') + (KALK_Z_ADRESU.kg ? ', sucha masa ok. ' + ilPl(KALK_Z_ADRESU.kg) + ' kg (obliczenie orientacyjne)' : '') + (KALK_Z_ADRESU.w ? ', wynik: ' + KALK_Z_ADRESU.w + ' ' + kalkOdm(KALK_Z_ADRESU.w, KALK_JEDN[KALK_Z_ADRESU.j]) : '') + (KALK_Z_ADRESU.pal ? ', ' + KALK_Z_ADRESU.pal + ' ' + kalkOdm(KALK_Z_ADRESU.pal, KALK_PALETY) : '') + '.' : '';
+const kalkOpis = () => { const b = kalkOpisBaza(), d = kalkKontekst() ? kalkOpisPlyta(KALK_Z_ADRESU) : ''; return d ? (b || 'Z kalkulatora:') + d : b; };
 function faqOtworzZAdresu() {
   if (!KARTA_Z_ADRESU) return false;
   const gi = FAQ_GR.findIndex(G => G.pg.some(P => P.k.some(k => k.id === KARTA_Z_ADRESU))); if (gi < 0) return false;
@@ -3408,12 +3472,68 @@ function faqOtworzZAdresu() {
   return true;
 }
 function faqWypelnijWszystko() { document.querySelectorAll('#faq-lista > .faq-gr').forEach(faqWypelnij); }
+const FAQ_FRAZY_LISTA = [
+  [['piec dymi', 'dym z pieca', 'dym cofa się', 'czad', 'zdun', 'piec kaflowy', 'ciąg w kominie', 'nieszczelny komin'], ['GEN-20-OGR', 'POZ-01']],
+  [['czujka czadu', 'alarm czujki', 'zaczadzenie', 'tlenek węgla', 'dym w pokoju'], ['GEN-20-OGR', 'POZ-01']],   // ALARM-CO-2812
+  [['piec po latach', 'rozpalić piec'], ['POZ-01', 'GEN-20-OGR']],
+  [['mokra ściana', 'mokre ściany'], ['WIL-01', 'WIL-03']],
+  [['wilgoć w piwnicy', 'mokra piwnica'], ['GEN-20-FUND', 'WIL-03', 'WIL-01', 'GEN-06-FUND']],
+  [['bąble na tynku'], ['GEN-20-SCI', 'WIL-01']],
+  [['izolacja fundamentów'], ['NNA-01', 'GEN-06-FUND']],
+  [['popękany fundament'], ['GEN-20-FUND', 'MUR-01']],
+  [['wymiana podwaliny'], ['NNA-02', 'NNA-03', 'DRW-01']],
+  [['legary', 'zgnite legary', 'spróchniałe legary'], ['NWY-09', 'ENE-154']],
+  [['drewnojady', 'korniki', 'kołatek'], ['DRW-03']],
+  [['stroczek'], ['WIL-04']],
+  [['belki stropowe', 'ocena stropu'], ['GEN-20-STROP', 'GEN-03-STROP']],
+  [['głowice belek', 'końcówki belek', 'oparcie belek'], ['GEN-20-STROP', 'GEN-03-STROP', 'NOC-03']],
+  [['ocieplenie domu z bali'], ['NNA-04', 'IZO-01']],
+  [['styropian na stary dom'], ['IZO-02', 'WIL-05']],
+  [['wełna i paroizolacja'], ['IZO-04', 'WEL-06']],
+  [['renowacja okien'], ['STO-01', 'ENE-071']],
+  [['szachulec', 'szachulcowa', 'ściana ryglowa', 'ryglowa'], ['NOC-01', 'ENE-153', 'NNA-11'], 'mur pruski'],
+  [['kupno starego domu', 'na co zwrócić uwagę przed zakupem'], ['NKP-06', 'NKP-08', 'ZAK-01']],
+  [['remontować czy burzyć', 'rozebrać czy remontować', 'opłaca się remont'], ['ZAK-02', 'GEN-11']],
+  [['zabytek', 'czy mój dom jest zabytkiem', 'ewidencja', 'gminna ewidencja'], ['NKP-02']],
+  [['fachowiec', 'fachowca', 'ekipa do remontu'], ['GEN-08', 'EKA-01', 'GEN-07', 'MUR-01']],
+  [['przeniesienie domu', 'translokacja'], ['TRA-01']],
+  [['azbest'], ['BHP-01']],
+  [['eternit'], ['BHP-01', 'DACH-01']],
+  [['bale', 'dom z płazów', 'płazy'], ['NNA-04', 'STO-02']],
+  [['szpary', 'szpary między balami', 'mech między balami', 'pakuły', 'warkocz między balami'], ['STO-02']],
+  [['zagrzybienie', 'zagrzybiona ściana'], ['WIL-04']],
+  [['folia dachowa', 'membrana dachowa'], ['WEL-06', 'WEL-05']],
+  [['robaki w drewnie', 'spuszczel'], ['DRW-03']],
+  [['izolacja pozioma', 'izolacji poziomej', 'podcinka', 'zastrzyki w mur'], ['WIL-02', 'WIL-01']],
+  [['opaska wokół domu', 'opaska przy domu'], ['WIL-03']],
+  [['kaflak'], ['GEN-20-OGR', 'POZ-01']],
+  [['podłogówka'], ['POD-02']],
+  [['ściana nośna', 'ściany nośnej', 'nośna ściana'], ['MUR-01']],
+  [['trzcina na suficie', 'sufit na trzcinie'], ['ENE-144']],
+  [['okna podwójne', 'podwójne okna'], ['ENE-073', 'STO-01']],
+  [['klepisko'], ['ENE-058']],
+  [['odparzony tynk', 'bąble'], ['GEN-20-SCI', 'WIL-01']],
+  [['saletra', 'saletra na murze'], ['NKP-07', 'GEN-20-SCI']],
+  [['przycieś', 'przyciesi'], ['NNA-02', 'NNA-03', 'DRW-01']],
+  [['cug', 'brak cugu'], ['GEN-20-OGR', 'POZ-01']]
+];
+const faqFraza = t => faqNorm(t).replace(/\s+/g, ' ').trim();
+const FAQ_FRAZY = {}; FAQ_FRAZY_LISTA.forEach(([fr, ids, potem]) => fr.forEach(f => { FAQ_FRAZY[faqFraza(f)] = { ids: ids.filter(id => BANK_ID[id]), potem: potem || '' }; }));
+const ALARM_CO_RE = ALARM_CO_FRAZY.map(f => new RegExp('(^| )' + faqFraza(f).split(' ').map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\S*').join(' ') + '( |$)'));
+const faqAlarmCo = q => { const t = faqFraza(q); return !!t && ALARM_CO_RE.some(r => r.test(t)); };
 function faqSzukaj(q) {
   const l = document.getElementById('faq-lista'), ile = document.getElementById('faq-ile'); if (!l) return 0;
-  const sl = faqNorm(q).split(/\s+/).filter(x => x.length >= 2), szukam = sl.length > 0;
+  const fr = Object.prototype.hasOwnProperty.call(FAQ_FRAZY, faqFraza(q)) ? FAQ_FRAZY[faqFraza(q)] : null, pol = fr ? fr.ids : [];
+  const sl = faqNorm(fr && fr.potem ? fr.potem : q).split(/\s+/).filter(x => x.length >= 2), szukam = sl.length > 0;
   let razem = 0;
   if (szukam) faqWypelnijWszystko();
-  l.querySelectorAll('.faq-k').forEach(el => { const t = FAQ_TXT[el.dataset.faqKarta] || '', jest = !szukam || sl.every(x => t.indexOf(x) >= 0); el.hidden = !jest; if (jest) razem++; });
+  l.querySelectorAll('.faq-k').forEach(el => { const t = FAQ_TXT[el.dataset.faqKarta] || '', jest = !szukam || (sl.every(x => t.indexOf(x) >= 0) && !pol.includes(el.dataset.faqKarta)); el.hidden = !jest; if (jest) razem++; });
+  { const pb = document.getElementById('faq-pol'), kl = fr ? faqFraza(q) : '';
+    if (pb && pb.dataset.faqFraza !== kl) { pb.innerHTML = pol.map(id => faqKarta(BANK_ID[id], 'lista', 'faq-k-pol')).join(''); pb.dataset.faqFraza = kl; }
+    if (pb) pb.hidden = !pol.length; }
+  { const ab = document.getElementById('faq-alarm'), al = faqAlarmCo(q);
+    if (ab) { if (al && !ab.firstChild) ab.innerHTML = ALARM_CO_HTML; ab.hidden = !al; } }
+  if (szukam) razem += pol.length;
   l.querySelectorAll('.faq-pg, .faq-gr').forEach(el => { const n = szukam ? el.querySelectorAll('.faq-k:not([hidden])').length : +el.dataset.faqIle; el.hidden = n === 0;
     const c = el.querySelector(':scope > summary [data-faq-n]'); if (c) c.textContent = '(' + n + ')';
     if (szukam) el.removeAttribute('name'); el.open = szukam && n > 0; if (!szukam && el.dataset.akord) el.setAttribute('name', el.dataset.akord); });
@@ -3635,21 +3755,23 @@ function temFormularz() {
   st.step = qsOf(AREAS[T.kod]).length + 2;
   render();
 }
-const TEMAT_KARTY = {"remont_inne":{"Jak ocenić stan":["IZO-03","ELE-01","GEN-05"],"Jak to naprawić krok po kroku":["ELE-01","IZO-03","TYN-01"],"Ratować czy wymieniać":["IZO-03","ELE-01","GEN-11"],"Jakie materiały":["IZO-04","GEN-06-IZO","GEN-06-SCI"],"Najczęstsze błędy":["GEN-09","IZO-02"],"Jak zabezpieczyć przed dalszym niszczeniem":["GEN-12","IZO-03"],"Ile to trwa, jak zaplanować":["GEN-10","GEN-01"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-SCI","GEN-04-SCI","GEN-03-IZO"],"Ile to kosztuje":["GEN-02-SCI","GEN-02-IZO"],"Inne pytanie":["IZO-03","ELE-01","IZO-04","NNA-05"]},"fundament":{"Jak ocenić stan":["GEN-20-FUND","NNA-01"],"Jak to naprawić krok po kroku":["WIL-03","WOD-01","DRW-01"],"Ratować czy wymieniać":["NNA-03","DRW-01","GEN-11"],"Jakie materiały":["GEN-06-FUND","NNA-01"],"Najczęstsze błędy":["NNA-01","WIL-03","GEN-09"],"Jak zabezpieczyć przed dalszym niszczeniem":["WOD-01","GEN-12","WIL-03"],"Ile to trwa, jak zaplanować":["GEN-10","PLAN-03"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-FUND","GEN-04-FUND"],"Ile to kosztuje":["GEN-02-FUND","NFK-01"],"Inne pytanie":["GEN-20-FUND","WIL-03","WOD-01","NNA-01"]},"konstrukcja":{"Jak ocenić stan":["DRW-03","DRW-02"],"Jak to naprawić krok po kroku":["NNA-03","DRW-01","NNA-02"],"Ratować czy wymieniać":["NNA-03","DRW-02","GEN-11"],"Jakie materiały":["GEN-06-DREW","DRW-04","NNA-07"],"Najczęstsze błędy":["NNA-13","NNA-12","GEN-09"],"Jak zabezpieczyć przed dalszym niszczeniem":["DRW-04","GEN-12","MUR-01"],"Ile to trwa, jak zaplanować":["GEN-10","DRW-01"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-DREW","GEN-04-DREW"],"Ile to kosztuje":["GEN-02-DREW"],"Inne pytanie":["DRW-03","DRW-01","STO-02","NNA-07","MUR-01"]},"bezpieczenstwo":{"Jak ocenić stan":["BHP-01"],"Jak to naprawić krok po kroku":["BHP-01"],"Ratować czy wymieniać":["BHP-01"],"Jakie materiały":["DACH-01","DRW-04"],"Najczęstsze błędy":["BHP-01"],"Jak zabezpieczyć przed dalszym niszczeniem":["BHP-01"],"Ile to trwa, jak zaplanować":["BHP-01"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["BHP-01"],"Ile to kosztuje":["BHP-01"],"Inne pytanie":["BHP-01"]},"wentylacja":{"Jak ocenić stan":["GEN-16","NOC-07"],"Jak to naprawić krok po kroku":["GEN-16","ENE-147"],"Ratować czy wymieniać":["NOC-06","ENE-066"],"Jakie materiały":["ENE-066","NOC-06"],"Najczęstsze błędy":["NOC-06","NOC-07"],"Jak zabezpieczyć przed dalszym niszczeniem":["GEN-16","WIL-04","ENE-149"],"Ile to trwa, jak zaplanować":["GEN-10","ENE-066"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-OGR","GEN-03-INS"],"Ile to kosztuje":["GEN-02-INS","ENE-066"],"Inne pytanie":["ENE-147","ENE-066","GEN-16"]},"pomieszczenia":{"Jak ocenić stan":["GEN-05","GEN-16"],"Jak to naprawić krok po kroku":["GEN-15"],"Ratować czy wymieniać":["GEN-11","DRW-05"],"Jakie materiały":["GEN-06-WNE","DRW-05"],"Najczęstsze błędy":["GEN-09","GEN-15"],"Jak zabezpieczyć przed dalszym niszczeniem":["GEN-12","GEN-16"],"Ile to trwa, jak zaplanować":["GEN-15","GEN-10"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-WNE","UZY-01","GEN-04-WNE"],"Ile to kosztuje":["GEN-02-WNE"],"Inne pytanie":["GEN-15","GEN-16","DRW-05","UZY-01"]},"kuchnia":{"Jak ocenić stan":["GEN-05","GEN-16"],"Jak to naprawić krok po kroku":["KUC-01","GEN-15"],"Ratować czy wymieniać":["GEN-11","GEN-05"],"Jakie materiały":["KUC-01","TYN-04","GEN-06-WNE"],"Najczęstsze błędy":["KUC-01","NNA-11"],"Jak zabezpieczyć przed dalszym niszczeniem":["GEN-16","WIL-04"],"Ile to trwa, jak zaplanować":["GEN-15"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-WNE","GEN-04-WNE"],"Ile to kosztuje":["GEN-02-WNE","GEN-02-INS"],"Inne pytanie":["KUC-01","GEN-16","TYN-04"]},"lazienka":{"Jak ocenić stan":["WOD-02","WIL-04","GEN-05"],"Jak to naprawić krok po kroku":["LAZ-01","GEN-15"],"Ratować czy wymieniać":["GEN-11","WOD-02"],"Jakie materiały":["LAZ-01"],"Najczęstsze błędy":["LAZ-01","GEN-09"],"Jak zabezpieczyć przed dalszym niszczeniem":["WIL-04","GEN-16","WOD-02"],"Ile to trwa, jak zaplanować":["GEN-15"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-WNE","GEN-04-WNE","UZY-01"],"Ile to kosztuje":["GEN-02-WNE","GEN-02-INS"],"Inne pytanie":["LAZ-01","GEN-16","WIL-04"]},"kolejnosc":{"":["PLAN-01","GEN-10","PLAN-03","NKP-04","PLAN-02"]},"historia":{"":["HIS-01","HIS-02","NKP-02","NWY-14"]},"fachowcy":{"":["GEN-07","GEN-08","EKA-01","MUR-01"]},"koszty":{"":["NFK-01","ZAK-02","EKA-01","GEN-02-DACH","GEN-02-SCI"]},"dotacje":{"":["GEN-18","DOT-01","GEN-19","NKP-02"]},"zgloszenie":{"":["FORM-01","GEN-03-INNE","GEN-04-INNE","PRA-05","DRW-06"]},"dokumenty":{"":["GEN-17","FORM-01","NKP-08","EKA-01"]},"instalacje":{"":["INS-01","WOD-02","GEN-20-INS","GEN-03-INS"]},"prawo":{"":["ZAK-01","PRA-05","AW-01"]}};
+const TEMAT_KARTY = {"remont_inne":{"Jak ocenić stan":["IZO-03","ELE-01","GEN-05","NNA-05"],"Jak to naprawić krok po kroku":["ELE-01","IZO-03","TYN-01","BHP-01"],"Ratować czy wymieniać":["IZO-03","ELE-01","GEN-11"],"Jakie materiały":["IZO-04","GEN-06-IZO","GEN-06-SCI"],"Najczęstsze błędy":["GEN-09","IZO-02","NNA-13"],"Jak zabezpieczyć przed dalszym niszczeniem":["GEN-12","IZO-03","WIL-05"],"Ile to trwa, jak zaplanować":["GEN-10","GEN-01","NKP-04"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-SCI","GEN-04-SCI","GEN-03-IZO","NKP-02","GEN-17"],"Ile to kosztuje":["GEN-02-SCI","GEN-02-IZO"],"Inne pytanie":["IZO-03","ELE-01","IZO-04","NNA-05"]},"fundament":{"Jak ocenić stan":["GEN-20-FUND","NNA-01"],"Jak to naprawić krok po kroku":["WIL-03","WOD-01","DRW-01","NNA-01"],"Ratować czy wymieniać":["NNA-03","DRW-01","GEN-11"],"Jakie materiały":["GEN-06-FUND","NNA-01"],"Najczęstsze błędy":["NNA-01","WIL-03","GEN-09"],"Jak zabezpieczyć przed dalszym niszczeniem":["WOD-01","GEN-12","WIL-03","NNA-01"],"Ile to trwa, jak zaplanować":["GEN-10","PLAN-03","NKP-04"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-FUND","GEN-04-FUND","GEN-17"],"Ile to kosztuje":["GEN-02-FUND","NFK-01"],"Inne pytanie":["GEN-20-FUND","WIL-03","WOD-01","NNA-01"]},"konstrukcja":{"Jak ocenić stan":["MUR-01","DRW-03","DRW-02","NNA-13"],"Jak to naprawić krok po kroku":["NNA-03","DRW-01","NNA-02"],"Ratować czy wymieniać":["NNA-03","DRW-02","GEN-11"],"Jakie materiały":["GEN-06-DREW","DRW-04","NNA-07"],"Najczęstsze błędy":["NNA-13","NNA-12","GEN-09"],"Jak zabezpieczyć przed dalszym niszczeniem":["DRW-04","GEN-12","MUR-01","BHP-01"],"Ile to trwa, jak zaplanować":["GEN-10","DRW-01","NKP-04"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-DREW","GEN-04-DREW","NKP-02","GEN-17"],"Ile to kosztuje":["GEN-02-DREW"],"Inne pytanie":["DRW-03","DRW-01","STO-02","NNA-07","MUR-01"]},"bezpieczenstwo":{"Jak ocenić stan":["BHP-01"],"Jak to naprawić krok po kroku":["BHP-01"],"Ratować czy wymieniać":["BHP-01"],"Jakie materiały":["BHP-01","DACH-01","DRW-04"],"Najczęstsze błędy":["BHP-01"],"Jak zabezpieczyć przed dalszym niszczeniem":["BHP-01"],"Ile to trwa, jak zaplanować":["BHP-01"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["BHP-01"],"Ile to kosztuje":["BHP-01"],"Inne pytanie":["BHP-01"]},"wentylacja":{"Jak ocenić stan":["GEN-16","NOC-07","NOC-06"],"Jak to naprawić krok po kroku":["GEN-16","ENE-147"],"Ratować czy wymieniać":["NOC-06","ENE-066"],"Jakie materiały":["ENE-066","NOC-06"],"Najczęstsze błędy":["NOC-06","NOC-07"],"Jak zabezpieczyć przed dalszym niszczeniem":["GEN-16","WIL-04","ENE-149"],"Ile to trwa, jak zaplanować":["GEN-10","ENE-066","NKP-04"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-OGR","GEN-03-INS"],"Ile to kosztuje":["GEN-02-INS","ENE-066"],"Inne pytanie":["ENE-147","ENE-066","GEN-16"]},"pomieszczenia":{"Jak ocenić stan":["GEN-05","GEN-16"],"Jak to naprawić krok po kroku":["GEN-15","GEN-07"],"Ratować czy wymieniać":["GEN-11","DRW-05"],"Jakie materiały":["GEN-06-WNE","DRW-05","NWY-09"],"Najczęstsze błędy":["GEN-09","GEN-15","ENE-148"],"Jak zabezpieczyć przed dalszym niszczeniem":["GEN-12","GEN-16","ENE-147"],"Ile to trwa, jak zaplanować":["GEN-15","GEN-10","NKP-04"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-WNE","UZY-01","GEN-04-WNE","HIS-02","GEN-17"],"Ile to kosztuje":["GEN-02-WNE"],"Inne pytanie":["GEN-15","GEN-16","DRW-05","UZY-01"]},"kuchnia":{"Jak ocenić stan":["GEN-05","GEN-16"],"Jak to naprawić krok po kroku":["KUC-01","GEN-15","GEN-07"],"Ratować czy wymieniać":["GEN-11","GEN-05"],"Jakie materiały":["KUC-01","TYN-04","GEN-06-WNE"],"Najczęstsze błędy":["KUC-01","NNA-11","ENE-147"],"Jak zabezpieczyć przed dalszym niszczeniem":["GEN-16","WIL-04","ENE-147"],"Ile to trwa, jak zaplanować":["GEN-15","NKP-04"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-WNE","GEN-04-WNE","HIS-02","GEN-17"],"Ile to kosztuje":["GEN-02-WNE","GEN-02-INS"],"Inne pytanie":["KUC-01","GEN-16","TYN-04","UZY-01"]},"lazienka":{"Jak ocenić stan":["WOD-02","WIL-04","GEN-05"],"Jak to naprawić krok po kroku":["LAZ-01","GEN-15","GEN-07"],"Ratować czy wymieniać":["GEN-11","WOD-02"],"Jakie materiały":["LAZ-01"],"Najczęstsze błędy":["LAZ-01","GEN-09","ENE-149"],"Jak zabezpieczyć przed dalszym niszczeniem":["WIL-04","GEN-16","WOD-02","ENE-149"],"Ile to trwa, jak zaplanować":["GEN-15","NKP-04"],"Czy potrzebne zgłoszenie, pozwolenie, konserwator":["GEN-03-WNE","GEN-04-WNE","UZY-01","HIS-02","GEN-17"],"Ile to kosztuje":["GEN-02-WNE","GEN-02-INS"],"Inne pytanie":["LAZ-01","GEN-16","WIL-04","UZY-01"]},"kolejnosc":{"":["PLAN-01","GEN-10","PLAN-03","NKP-04","PLAN-02"]},"historia":{"":["HIS-01","HIS-02","NKP-02","NWY-14","TRA-01"]},"fachowcy":{"":["GEN-07","GEN-08","EKA-01","MUR-01"]},"koszty":{"":["NFK-01","ZAK-02","NKP-04","GEN-18","EKA-01"]},"dotacje":{"":["GEN-18","DOT-01","GEN-19","NKP-02"]},"zgloszenie":{"":["FORM-01","GEN-03-INNE","GEN-04-INNE","PRA-05","DRW-06"]},"dokumenty":{"":["GEN-17","FORM-01","NKP-08","EKA-01"]},"instalacje":{"":["INS-01","WOD-02","GEN-20-INS","GEN-03-INS"]},"prawo":{"":["ZAK-01","PRA-05","AW-01"]}};
 const temKarty = (k, a) => (Object.prototype.hasOwnProperty.call(TEMAT_KARTY, k) ? (TEMAT_KARTY[k][a || ''] || []) : []).filter(i => Object.prototype.hasOwnProperty.call(BANK_ID, i) && !/w przygotowaniu/.test(BANK_ID[i].odpowiedz_krotka || '')).map(i => BANK_ID[i]);
 function temEkran() {
   const T = TEMATY[tem.k];
   const nagl = `<div class="tem-nagl" data-tem="${tem.k}">${ikona(T.ik)}<p class="lead"><b>${esc(T.name)}</b>${tem.aspekt && tem.krok === 'opisz' ? ' · ' + esc(tem.aspekt) : ''}</p></div>`;
+  const pilne = T.pilne ? `<div class="box faq-stop" data-tem-pilne role="note" style="border-left:4px solid var(--warn);margin-bottom:var(--s3)"><p><b>${esc(T.pilne).replace('112', '<a href="tel:112">112</a>')}</b></p><p>${esc(T.spokojne)}</p></div>` : '';
   const wstecz = '<div class="nav"><button class="btn" type="button" data-act="temback">Wstecz</button></div>';
-  if (tem.krok === 'pytanie') return `<h2>Co chcesz wiedzieć?</h2>${nagl}
+  if (tem.krok === 'pytanie') return `<h2>Co chcesz wiedzieć?</h2>${nagl}${pilne}
       <div class="opts">${ASPEKTY.map(x => `<button class="opt" type="button" data-aspekt="${esc(x)}" aria-pressed="${tem.aspekt === x}"><b>${esc(x)}</b></button>`).join('')}</div>${wstecz}`;
   const dalej = formularzDostepny()
     ? `<div class="nav tem-form"><button class="btn go" type="button" data-act="temform">Opisz problem w formularzu</button></div>`
     : mailBlok(temZapytanie(), 'Wyślij nam opis z własnej poczty.', 'Napisz e-mail z opisem');
   const tk = temKarty(tem.k, tem.aspekt);
   return `<h2>${tk.length ? 'Odpowiedzi na ten temat' : 'Opisz problem – odpowiemy'}</h2>${nagl}
+    ${pilne}${T.info ? `<p class="note" data-tem-info style="font-size:max(15px,1rem);color:var(--ink);margin:var(--s2) 0 var(--s3)">${esc(T.info)}</p>` : ''}
     ${tk.length ? `<div class="box faq-wynik" data-tem-karty><div class="faq-lista">${tk.map(x => faqKarta(x, 'wynik', 'faq-wynik')).join('')}</div></div><p>Nie ma tu Twojego przypadku? Opisz swoją sytuację — odpowiemy w ciągu 2 dni roboczych.</p>` : '<p>Na ten temat Przewodnik nie ma jeszcze gotowej odpowiedzi. Opisz swoją sytuację — odpowiemy w ciągu 2 dni roboczych.</p>'}
-    ${T.info ? `<p class="note" data-tem-info>${esc(T.info)}</p>` : ''}${dalej}${wstecz}`;
+    ${dalej}${wstecz}`;
 }
 function maxPytan(a, x, od) {
   let best = 0, wezly = 0;
